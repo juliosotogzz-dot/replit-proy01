@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   useListEmployees,
   useCreateEmployee,
   useUpdateEmployee,
   useDeleteEmployee,
-  CreateEmployeeRequestClassification,
   getListEmployeesQueryKey,
+  ApiError,
 } from "@workspace/api-client-react";
 import type { Employee, CreateEmployeeRequest, UpdateEmployeeRequest } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -19,12 +20,18 @@ import { useToast } from "@/hooks/use-toast";
 import { Pencil, Trash2, Plus, UserPlus } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
-const CLASSIFICATIONS = Object.values(CreateEmployeeRequestClassification);
-
 type Mode = "create" | "edit" | "delete" | null;
 
 export default function Empleados() {
   const { data: employees, isLoading } = useListEmployees();
+  const { data: classifications } = useQuery({
+    queryKey: ["employee-classifications"],
+    queryFn: async () => {
+      const res = await fetch("/api/employee-classifications", { credentials: "include" });
+      if (!res.ok) throw new Error("No se pudieron cargar las clasificaciones");
+      return res.json() as Promise<Array<{ id: number; name: string }>>;
+    },
+  });
   const qc = useQueryClient();
   const { toast } = useToast();
 
@@ -47,7 +54,7 @@ export default function Empleados() {
       employeeNumber: emp.employeeNumber,
       firstName: emp.firstName,
       lastName: emp.lastName,
-      classification: emp.classification as CreateEmployeeRequestClassification,
+      classification: emp.classification as UpdateEmployeeRequest["classification"],
       email: emp.email ?? "",
       phone: emp.phone ?? "",
     });
@@ -190,10 +197,12 @@ export default function Empleados() {
             </div>
             <div className="grid gap-2">
               <Label>Clasificación *</Label>
-              <Select value={form.classification ?? ""} onValueChange={(v) => setForm((f) => ({ ...f, classification: v as CreateEmployeeRequestClassification }))}>
+              <Select value={form.classification ?? ""} onValueChange={(v) => setForm((f) => ({ ...f, classification: v as UpdateEmployeeRequest["classification"] }))}>
                 <SelectTrigger><SelectValue placeholder="Seleccionar clasificación" /></SelectTrigger>
                 <SelectContent>
-                  {CLASSIFICATIONS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  {classifications?.map((c: { id: number; name: string }) => (
+                    <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

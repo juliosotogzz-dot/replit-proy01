@@ -1,11 +1,4 @@
-import { useState } from "react";
-import {
-  useListEmployeeClassifications,
-  useCreateEmployeeClassification,
-  useUpdateEmployeeClassification,
-  useDeleteEmployeeClassification,
-  getListEmployeeClassificationsQueryKey,
-} from "@workspace/api-client-react";
+import { useEffect, useState } from "react";
 import type { EmployeeClassification, CreateEmployeeClassificationRequest } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -14,22 +7,32 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Pencil, Trash2, Plus, Tag } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
 
 type Mode = "create" | "edit" | "delete" | null;
 
 export default function ClasificacionesEmpleados() {
-  const { data: clasificaciones, isLoading } = useListEmployeeClassifications();
-  const qc = useQueryClient();
+  const [clasificaciones, setClasificaciones] = useState<EmployeeClassification[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
   const [mode, setMode] = useState<Mode>(null);
   const [selected, setSelected] = useState<EmployeeClassification | null>(null);
   const [form, setForm] = useState<Partial<CreateEmployeeClassificationRequest>>({});
 
-  const create = useCreateEmployeeClassification();
-  const update = useUpdateEmployeeClassification();
-  const remove = useDeleteEmployeeClassification();
+  async function loadClasificaciones() {
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/employee-classifications", { credentials: "include" });
+      if (!res.ok) throw new Error("No se pudieron cargar las clasificaciones");
+      setClasificaciones(await res.json());
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadClasificaciones();
+  }, []);
 
   function openCreate() {
     setForm({});
@@ -54,35 +57,58 @@ export default function ClasificacionesEmpleados() {
     setForm({});
   }
 
-  function invalidate() {
-    qc.invalidateQueries({ queryKey: getListEmployeeClassificationsQueryKey() });
-  }
-
   function handleSave() {
     if (!form.name) {
       toast({ title: "El nombre es requerido", variant: "destructive" });
       return;
     }
     const data: CreateEmployeeClassificationRequest = { name: form.name, description: form.description ?? undefined };
+    const method = mode === "create" ? "POST" : "PUT";
+    const url = mode === "create" ? "/api/employee-classifications" : `/api/employee-classifications/${selected?.id}`;
     if (mode === "create") {
-      create.mutate({ data }, {
-        onSuccess: () => { invalidate(); closeDialog(); toast({ title: "Clasificación creada exitosamente" }); },
-        onError: () => toast({ title: "Error al crear clasificación", variant: "destructive" }),
-      });
+      fetch(url, {
+        method,
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Error");
+          await loadClasificaciones();
+          closeDialog();
+          toast({ title: "Clasificación creada exitosamente" });
+        })
+        .catch(() => toast({ title: "Error al crear clasificación", variant: "destructive" }));
     } else if (mode === "edit" && selected) {
-      update.mutate({ id: selected.id, data }, {
-        onSuccess: () => { invalidate(); closeDialog(); toast({ title: "Clasificación actualizada" }); },
-        onError: () => toast({ title: "Error al actualizar clasificación", variant: "destructive" }),
-      });
+      fetch(url, {
+        method,
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Error");
+          await loadClasificaciones();
+          closeDialog();
+          toast({ title: "Clasificación actualizada" });
+        })
+        .catch(() => toast({ title: "Error al actualizar clasificación", variant: "destructive" }));
     }
   }
 
   function handleDelete() {
     if (!selected) return;
-    remove.mutate({ id: selected.id }, {
-      onSuccess: () => { invalidate(); closeDialog(); toast({ title: "Clasificación eliminada" }); },
-      onError: () => toast({ title: "Error al eliminar clasificación", variant: "destructive" }),
-    });
+    fetch(`/api/employee-classifications/${selected.id}`, {
+      method: "DELETE",
+      credentials: "include",
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Error");
+        await loadClasificaciones();
+        closeDialog();
+        toast({ title: "Clasificación eliminada" });
+      })
+      .catch(() => toast({ title: "Error al eliminar clasificación", variant: "destructive" }));
   }
 
   return (
@@ -116,7 +142,7 @@ export default function ClasificacionesEmpleados() {
                 </TableCell>
               </TableRow>
             ) : clasificaciones && clasificaciones.length > 0 ? (
-              clasificaciones.map((item) => (
+              clasificaciones.map((item: EmployeeClassification) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-2">
@@ -178,12 +204,8 @@ export default function ClasificacionesEmpleados() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={closeDialog}>Cancelar</Button>
-            <Button
-              onClick={handleSave}
-              disabled={create.isPending || update.isPending}
-              className="bg-orange-500 hover:bg-orange-600 text-white"
-            >
-              {create.isPending || update.isPending ? "Guardando..." : "Guardar"}
+            <Button onClick={handleSave} className="bg-orange-500 hover:bg-orange-600 text-white">
+              Guardar
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -200,12 +222,8 @@ export default function ClasificacionesEmpleados() {
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={closeDialog}>Cancelar</Button>
-            <Button
-              variant="destructive"
-              onClick={handleDelete}
-              disabled={remove.isPending}
-            >
-              {remove.isPending ? "Eliminando..." : "Eliminar"}
+            <Button variant="destructive" onClick={handleDelete}>
+              Eliminar
             </Button>
           </DialogFooter>
         </DialogContent>
