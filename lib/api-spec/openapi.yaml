@@ -1,22 +1,40 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 1.0.0
+  description: AutoDinamic Workshop Management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: employees
+    description: Employee catalog
+  - name: customers
+    description: Customer catalog
+  - name: vehicleBrands
+    description: Vehicle brand catalog
+  - name: vehicleCategories
+    description: Vehicle category catalog
+  - name: vehicleModels
+    description: Vehicle model catalog
+  - name: services
+    description: Services master catalog
+  - name: serviceDetails
+    description: Service details by model and category
+  - name: quotes
+    description: Service quotes
+  - name: workOrders
+    description: Work orders
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +42,1044 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Auth ────────────────────────────────────────────────────────────────────
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with employee number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthEmployee"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated employee
+      responses:
+        "200":
+          description: Current employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthEmployee"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── Employees ───────────────────────────────────────────────────────────────
+  /employees:
+    get:
+      operationId: listEmployees
+      tags: [employees]
+      summary: List all employees
+      parameters:
+        - in: query
+          name: classification
+          schema:
+            type: string
+        - in: query
+          name: isActive
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of employees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Employee"
+    post:
+      operationId: createEmployee
+      tags: [employees]
+      summary: Create a new employee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmployeeRequest"
+      responses:
+        "201":
+          description: Employee created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /employees/{id}:
+    get:
+      operationId: getEmployee
+      tags: [employees]
+      summary: Get employee by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Employee found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateEmployee
+      tags: [employees]
+      summary: Update an employee
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEmployeeRequest"
+      responses:
+        "200":
+          description: Employee updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+    delete:
+      operationId: deleteEmployee
+      tags: [employees]
+      summary: Deactivate employee
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Customers ───────────────────────────────────────────────────────────────
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List all customers
+      parameters:
+        - in: query
+          name: isActive
+          schema:
+            type: boolean
+        - in: query
+          name: search
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Create a new customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCustomerRequest"
+      responses:
+        "201":
+          description: Customer created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      summary: Get customer by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Customer found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateCustomer
+      tags: [customers]
+      summary: Update a customer
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCustomerRequest"
+      responses:
+        "200":
+          description: Customer updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+    delete:
+      operationId: deleteCustomer
+      tags: [customers]
+      summary: Deactivate customer
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Vehicle Brands ──────────────────────────────────────────────────────────
+  /vehicle-brands:
+    get:
+      operationId: listVehicleBrands
+      tags: [vehicleBrands]
+      summary: List vehicle brands
+      responses:
+        "200":
+          description: List of brands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VehicleBrand"
+    post:
+      operationId: createVehicleBrand
+      tags: [vehicleBrands]
+      summary: Create vehicle brand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVehicleBrandRequest"
+      responses:
+        "201":
+          description: Brand created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleBrand"
+
+  /vehicle-brands/{id}:
+    put:
+      operationId: updateVehicleBrand
+      tags: [vehicleBrands]
+      summary: Update vehicle brand
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVehicleBrandRequest"
+      responses:
+        "200":
+          description: Brand updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleBrand"
+    delete:
+      operationId: deleteVehicleBrand
+      tags: [vehicleBrands]
+      summary: Deactivate vehicle brand
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Vehicle Categories ───────────────────────────────────────────────────────
+  /vehicle-categories:
+    get:
+      operationId: listVehicleCategories
+      tags: [vehicleCategories]
+      summary: List vehicle categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VehicleCategory"
+    post:
+      operationId: createVehicleCategory
+      tags: [vehicleCategories]
+      summary: Create vehicle category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVehicleCategoryRequest"
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleCategory"
+
+  /vehicle-categories/{id}:
+    put:
+      operationId: updateVehicleCategory
+      tags: [vehicleCategories]
+      summary: Update vehicle category
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVehicleCategoryRequest"
+      responses:
+        "200":
+          description: Category updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleCategory"
+    delete:
+      operationId: deleteVehicleCategory
+      tags: [vehicleCategories]
+      summary: Deactivate vehicle category
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Vehicle Models ───────────────────────────────────────────────────────────
+  /vehicle-models:
+    get:
+      operationId: listVehicleModels
+      tags: [vehicleModels]
+      summary: List vehicle models
+      parameters:
+        - in: query
+          name: brandId
+          schema:
+            type: integer
+        - in: query
+          name: categoryId
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of vehicle models
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VehicleModel"
+    post:
+      operationId: createVehicleModel
+      tags: [vehicleModels]
+      summary: Create vehicle model
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVehicleModelRequest"
+      responses:
+        "201":
+          description: Model created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleModel"
+
+  /vehicle-models/{id}:
+    put:
+      operationId: updateVehicleModel
+      tags: [vehicleModels]
+      summary: Update vehicle model
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVehicleModelRequest"
+      responses:
+        "200":
+          description: Model updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleModel"
+    delete:
+      operationId: deleteVehicleModel
+      tags: [vehicleModels]
+      summary: Deactivate vehicle model
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Services Master ──────────────────────────────────────────────────────────
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List all services
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceMaster"
+    post:
+      operationId: createService
+      tags: [services]
+      summary: Create a service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceRequest"
+      responses:
+        "201":
+          description: Service created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceMaster"
+
+  /services/{id}:
+    put:
+      operationId: updateService
+      tags: [services]
+      summary: Update a service
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateServiceRequest"
+      responses:
+        "200":
+          description: Service updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceMaster"
+    delete:
+      operationId: deleteService
+      tags: [services]
+      summary: Deactivate a service
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Service Details ──────────────────────────────────────────────────────────
+  /service-details:
+    get:
+      operationId: listServiceDetails
+      tags: [serviceDetails]
+      summary: List service details
+      parameters:
+        - in: query
+          name: serviceId
+          schema:
+            type: integer
+        - in: query
+          name: modelId
+          schema:
+            type: integer
+        - in: query
+          name: categoryId
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of service details
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceDetail"
+    post:
+      operationId: createServiceDetail
+      tags: [serviceDetails]
+      summary: Create service detail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceDetailRequest"
+      responses:
+        "201":
+          description: Service detail created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceDetail"
+
+  /service-details/{id}:
+    put:
+      operationId: updateServiceDetail
+      tags: [serviceDetails]
+      summary: Update service detail
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateServiceDetailRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceDetail"
+    delete:
+      operationId: deleteServiceDetail
+      tags: [serviceDetails]
+      summary: Deactivate service detail
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Quotes ───────────────────────────────────────────────────────────────────
+  /quotes:
+    get:
+      operationId: listQuotes
+      tags: [quotes]
+      summary: List quotes
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: customerId
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of quotes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuoteSummary"
+    post:
+      operationId: createQuote
+      tags: [quotes]
+      summary: Create a quote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuoteRequest"
+      responses:
+        "201":
+          description: Quote created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuoteDetail"
+
+  /quotes/{id}:
+    get:
+      operationId: getQuote
+      tags: [quotes]
+      summary: Get quote with items
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quote detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuoteDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateQuote
+      tags: [quotes]
+      summary: Update quote header and status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQuoteRequest"
+      responses:
+        "200":
+          description: Quote updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuoteDetail"
+
+  /quotes/{id}/items:
+    post:
+      operationId: addQuoteItem
+      tags: [quotes]
+      summary: Add item to quote
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddQuoteItemRequest"
+      responses:
+        "201":
+          description: Item added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuoteItem"
+
+  /quotes/{id}/items/{itemId}:
+    put:
+      operationId: updateQuoteItem
+      tags: [quotes]
+      summary: Update quote item price/qty
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQuoteItemRequest"
+      responses:
+        "200":
+          description: Item updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuoteItem"
+    delete:
+      operationId: deleteQuoteItem
+      tags: [quotes]
+      summary: Remove item from quote
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Item removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Work Orders ──────────────────────────────────────────────────────────────
+  /work-orders:
+    get:
+      operationId: listWorkOrders
+      tags: [workOrders]
+      summary: List work orders
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: customerId
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of work orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkOrderSummary"
+    post:
+      operationId: createWorkOrder
+      tags: [workOrders]
+      summary: Create work order from quote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkOrderRequest"
+      responses:
+        "201":
+          description: Work order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+
+  /work-orders/{id}:
+    get:
+      operationId: getWorkOrder
+      tags: [workOrders]
+      summary: Get work order detail
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Work order detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /work-orders/{id}/close:
+    post:
+      operationId: closeWorkOrder
+      tags: [workOrders]
+      summary: Close a work order
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloseWorkOrderRequest"
+      responses:
+        "200":
+          description: Work order closed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+        "400":
+          description: Cannot close
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /work-orders/{id}/items/{itemId}/mechanics:
+    post:
+      operationId: assignMechanic
+      tags: [workOrders]
+      summary: Assign mechanic to work order item
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignMechanicRequest"
+      responses:
+        "200":
+          description: Mechanic assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /work-orders/{id}/items/{itemId}/mechanics/{mechanicId}:
+    delete:
+      operationId: removeMechanic
+      tags: [workOrders]
+      summary: Remove mechanic from work order item
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: mechanicId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Mechanic removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /work-orders/{id}/items/{itemId}/complete:
+    post:
+      operationId: completeWorkOrderItem
+      tags: [workOrders]
+      summary: Mark a service item as completed
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Item marked complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrderItem"
+
+  # ─── Dashboard / Summaries ────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [workOrders]
+      summary: Dashboard summary counts
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1087,791 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error]
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    LoginRequest:
+      type: object
+      properties:
+        employeeNumber:
+          type: string
+      required: [employeeNumber]
+
+    AuthEmployee:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeNumber:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        classification:
+          type: string
+      required: [id, employeeNumber, firstName, lastName, classification]
+
+    Employee:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeNumber:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        classification:
+          type: string
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, employeeNumber, firstName, lastName, classification, isActive, createdAt, updatedAt]
+
+    CreateEmployeeRequest:
+      type: object
+      properties:
+        employeeNumber:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        classification:
+          type: string
+          enum: ["Recepcionista", "Supervisor", "Mecánico", "Administrador"]
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+          default: true
+      required: [employeeNumber, firstName, lastName, classification]
+
+    UpdateEmployeeRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        classification:
+          type: string
+          enum: ["Recepcionista", "Supervisor", "Mecánico", "Administrador"]
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+
+    Customer:
+      type: object
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, firstName, lastName, isActive, createdAt, updatedAt]
+
+    CreateCustomerRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+          default: true
+      required: [firstName, lastName]
+
+    UpdateCustomerRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+
+    VehicleBrand:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, isActive, createdAt]
+
+    CreateVehicleBrandRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        isActive:
+          type: boolean
+          default: true
+      required: [name]
+
+    VehicleCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, isActive, createdAt]
+
+    CreateVehicleCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+          default: true
+      required: [name]
+
+    UpdateVehicleCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+
+    VehicleModel:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        brandId:
+          type: integer
+        categoryId:
+          type: integer
+        year:
+          type: integer
+          nullable: true
+        isActive:
+          type: boolean
+        brandName:
+          type: string
+        categoryName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, brandId, categoryId, isActive, brandName, categoryName, createdAt]
+
+    CreateVehicleModelRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        brandId:
+          type: integer
+        categoryId:
+          type: integer
+        year:
+          type: integer
+          nullable: true
+        isActive:
+          type: boolean
+          default: true
+      required: [name, brandId, categoryId]
+
+    UpdateVehicleModelRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        brandId:
+          type: integer
+        categoryId:
+          type: integer
+        year:
+          type: integer
+          nullable: true
+        isActive:
+          type: boolean
+
+    ServiceMaster:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, code, name, isActive, createdAt, updatedAt]
+
+    CreateServiceRequest:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+          default: true
+      required: [code, name]
+
+    UpdateServiceRequest:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+
+    ServiceDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        serviceId:
+          type: integer
+        modelId:
+          type: integer
+        categoryId:
+          type: integer
+        basePrice:
+          type: string
+        estimatedHours:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        serviceName:
+          type: string
+        serviceCode:
+          type: string
+        modelName:
+          type: string
+        categoryName:
+          type: string
+        brandName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, serviceId, modelId, categoryId, basePrice, isActive, serviceName, serviceCode, modelName, categoryName, brandName, createdAt, updatedAt]
+
+    CreateServiceDetailRequest:
+      type: object
+      properties:
+        serviceId:
+          type: integer
+        modelId:
+          type: integer
+        categoryId:
+          type: integer
+        basePrice:
+          type: string
+        estimatedHours:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+          default: true
+      required: [serviceId, modelId, categoryId, basePrice]
+
+    UpdateServiceDetailRequest:
+      type: object
+      properties:
+        serviceId:
+          type: integer
+        modelId:
+          type: integer
+        categoryId:
+          type: integer
+        basePrice:
+          type: string
+        estimatedHours:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+
+    QuoteItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        quoteId:
+          type: integer
+        serviceId:
+          type: integer
+        serviceDetailId:
+          type: integer
+          nullable: true
+        description:
+          type: string
+        unitPrice:
+          type: string
+        quantity:
+          type: integer
+        subtotal:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, quoteId, serviceId, description, unitPrice, quantity, subtotal, createdAt]
+
+    QuoteSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        quoteNumber:
+          type: string
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        vehicleModelId:
+          type: integer
+        vehicleModelName:
+          type: string
+        vehiclePlate:
+          type: string
+          nullable: true
+        status:
+          type: string
+        totalAmount:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, quoteNumber, customerId, customerName, vehicleModelId, vehicleModelName, status, totalAmount, createdAt, updatedAt]
+
+    QuoteDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        quoteNumber:
+          type: string
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        vehicleModelId:
+          type: integer
+        vehicleModelName:
+          type: string
+        vehiclePlate:
+          type: string
+          nullable: true
+        vehicleYear:
+          type: integer
+          nullable: true
+        vehicleVin:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        status:
+          type: string
+        totalAmount:
+          type: string
+        createdById:
+          type: integer
+        createdByName:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuoteItem"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, quoteNumber, customerId, customerName, vehicleModelId, vehicleModelName, status, totalAmount, createdById, createdByName, items, createdAt, updatedAt]
+
+    CreateQuoteRequest:
+      type: object
+      properties:
+        customerId:
+          type: integer
+        vehicleModelId:
+          type: integer
+        vehiclePlate:
+          type: string
+          nullable: true
+        vehicleYear:
+          type: integer
+          nullable: true
+        vehicleVin:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdById:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AddQuoteItemRequest"
+      required: [customerId, vehicleModelId, createdById]
+
+    UpdateQuoteRequest:
+      type: object
+      properties:
+        customerId:
+          type: integer
+        vehicleModelId:
+          type: integer
+        vehiclePlate:
+          type: string
+          nullable: true
+        vehicleYear:
+          type: integer
+          nullable: true
+        vehicleVin:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: ["Borrador", "Aprobada", "Cancelada"]
+
+    AddQuoteItemRequest:
+      type: object
+      properties:
+        serviceId:
+          type: integer
+        serviceDetailId:
+          type: integer
+          nullable: true
+        description:
+          type: string
+        unitPrice:
+          type: string
+        quantity:
+          type: integer
+          default: 1
+      required: [serviceId, description, unitPrice]
+
+    UpdateQuoteItemRequest:
+      type: object
+      properties:
+        description:
+          type: string
+        unitPrice:
+          type: string
+        quantity:
+          type: integer
+
+    WorkOrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        workOrderId:
+          type: integer
+        serviceId:
+          type: integer
+        serviceName:
+          type: string
+        description:
+          type: string
+        unitPrice:
+          type: string
+        quantity:
+          type: integer
+        subtotal:
+          type: string
+        isCompleted:
+          type: boolean
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        mechanics:
+          type: array
+          items:
+            $ref: "#/components/schemas/MechanicAssignment"
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, workOrderId, serviceId, serviceName, description, unitPrice, quantity, subtotal, isCompleted, mechanics, createdAt]
+
+    MechanicAssignment:
+      type: object
+      properties:
+        mechanicId:
+          type: integer
+        mechanicName:
+          type: string
+        employeeNumber:
+          type: string
+        assignedAt:
+          type: string
+          format: date-time
+      required: [mechanicId, mechanicName, employeeNumber, assignedAt]
+
+    WorkOrderSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderNumber:
+          type: string
+        quoteId:
+          type: integer
+        quoteNumber:
+          type: string
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        vehicleModelId:
+          type: integer
+        vehicleModelName:
+          type: string
+        vehiclePlate:
+          type: string
+          nullable: true
+        status:
+          type: string
+        totalAmount:
+          type: string
+        completedCount:
+          type: integer
+        totalCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, orderNumber, quoteId, quoteNumber, customerId, customerName, vehicleModelId, vehicleModelName, status, totalAmount, completedCount, totalCount, createdAt, updatedAt]
+
+    WorkOrderDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderNumber:
+          type: string
+        quoteId:
+          type: integer
+        quoteNumber:
+          type: string
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        vehicleModelId:
+          type: integer
+        vehicleModelName:
+          type: string
+        vehiclePlate:
+          type: string
+          nullable: true
+        vehicleYear:
+          type: integer
+          nullable: true
+        vehicleVin:
+          type: string
+          nullable: true
+        status:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        totalAmount:
+          type: string
+        createdById:
+          type: integer
+        createdByName:
+          type: string
+        closedById:
+          type: integer
+          nullable: true
+        closedByName:
+          type: string
+          nullable: true
+        closedAt:
+          type: string
+          format: date-time
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkOrderItem"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, orderNumber, quoteId, quoteNumber, customerId, customerName, vehicleModelId, vehicleModelName, status, totalAmount, createdById, createdByName, items, createdAt, updatedAt]
+
+    CreateWorkOrderRequest:
+      type: object
+      properties:
+        quoteId:
+          type: integer
+        createdById:
+          type: integer
+      required: [quoteId, createdById]
+
+    CloseWorkOrderRequest:
+      type: object
+      properties:
+        closedById:
+          type: integer
+      required: [closedById]
+
+    AssignMechanicRequest:
+      type: object
+      properties:
+        mechanicId:
+          type: integer
+      required: [mechanicId]
+
+    DashboardSummary:
+      type: object
+      properties:
+        openWorkOrders:
+          type: integer
+        inProgressWorkOrders:
+          type: integer
+        closedWorkOrdersToday:
+          type: integer
+        pendingQuotes:
+          type: integer
+        totalCustomers:
+          type: integer
+        totalEmployees:
+          type: integer
+      required: [openWorkOrders, inProgressWorkOrders, closedWorkOrdersToday, pendingQuotes, totalCustomers, totalEmployees]

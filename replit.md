@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+pnpm workspace monorepo using TypeScript. AutoDinamic — automotive workshop management web app in Spanish.
 
 ## Stack
 
@@ -15,6 +15,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
+- **Frontend**: React + Vite + Tailwind CSS + shadcn/ui
 
 ## Key Commands
 
@@ -23,5 +24,48 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
+
+## Application: AutoDinamic
+
+Automotive workshop management system for auto shop staff (receptionists, supervisors, mechanics, administrators). All UI in Spanish. Orange/black/white brand palette.
+
+### Artifacts
+- **`artifacts/api-server`** — Express API server, port 8080, serves `/api` routes
+- **`artifacts/autodinamic`** — React+Vite frontend, port 25069, serves `/` routes
+- **`artifacts/mockup-sandbox`** — Design mockup preview server
+
+### Auth
+- Session-based auth using express-session + connect-pg-simple (pg `session` table)
+- Login by employee number only (no password)
+- Session secret: `SESSION_SECRET` env var (fallback: hardcoded dev string)
+
+### Database Schema (lib/db/src/schema/index.ts)
+- **employees** — staff with classification enum (Recepcionista, Supervisor, Mecánico, Administrador)
+- **customers** — customer records
+- **vehicle_brands / vehicle_categories / vehicle_models** — vehicle catalog
+- **services_master** — service types catalog
+- **service_details** — pricing by model+category
+- **quotes / quote_items** — service quotes (statuses: Borrador, Aprobada, Cancelada)
+- **work_orders / work_order_items** — work order lifecycle (statuses: Abierta, En Proceso, Cerrada)
+- **work_order_item_mechanics** — mechanic assignment to work order items
+- **session** — connect-pg-simple session store (manually created, NOT via createTableIfMissing)
+
+### Frontend Pages (artifacts/autodinamic/src/pages/)
+- `/login` — branded login page (employee number only)
+- `/dashboard` — metrics overview using useGetDashboardSummary
+- `/cotizaciones` — quotes list and management
+- `/cotizaciones/:id` — quote detail
+- `/ordenes` — work orders list
+- `/ordenes/:id` — work order detail with mechanic assignment and completion
+- `/catalogo/empleados` — employee catalog CRUD
+- `/catalogo/clientes` — customer catalog CRUD
+- `/catalogo/vehiculos` — vehicle brands/categories/models (tabbed)
+- `/catalogo/servicios` — services master + service details (tabbed)
+
+### Vite Proxy
+The Vite dev server proxies `/api/*` requests to `http://localhost:8080`.
+
+### Sample Data
+Seeded: 5 employees (EMP001–EMP005), 3 customers, 5 vehicle brands, 3 categories, 6 models, 5 services, 9 service details, 3 quotes, 1 work order (OT-2026-001).
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
