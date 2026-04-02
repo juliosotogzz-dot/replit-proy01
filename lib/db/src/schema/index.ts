@@ -34,6 +34,27 @@ export const workOrderStatusEnum = pgEnum("work_order_status", [
   "Cerrada",
 ]);
 
+// ─── Employee Classifications (catalog / lookup) ────────────────────────────────
+
+export const employeeClassifications = pgTable("employee_classifications", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull().unique(),
+  description: text("description"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertEmployeeClassificationSchema = createInsertSchema(
+  employeeClassifications
+).omit({ id: true, createdAt: true });
+export const selectEmployeeClassificationSchema = createSelectSchema(
+  employeeClassifications
+);
+export type InsertEmployeeClassification = z.infer<
+  typeof insertEmployeeClassificationSchema
+>;
+export type EmployeeClassification =
+  typeof employeeClassifications.$inferSelect;
+
 // ─── Employees ─────────────────────────────────────────────────────────────────
 
 export const employees = pgTable("employees", {

@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/sidebar";
 
 const navItems = [
-  { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Panel", href: "/dashboard", icon: LayoutDashboard },
   { title: "Cotizaciones", href: "/cotizaciones", icon: FileText },
   { title: "Órdenes de Trabajo", href: "/ordenes", icon: Wrench },
   { title: "Clientes", href: "/catalogo/clientes", icon: Users },

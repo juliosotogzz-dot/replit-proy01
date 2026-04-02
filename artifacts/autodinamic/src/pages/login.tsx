@@ -34,7 +34,7 @@ export default function Login() {
         toast({
           variant: "destructive",
           title: "Error al iniciar sesión",
-          description: error.error || "Número de empleado inválido",
+          description: error.data?.error || "Número de empleado inválido",
         });
       },
     }

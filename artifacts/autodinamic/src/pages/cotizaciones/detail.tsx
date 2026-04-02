@@ -5,6 +5,7 @@ import {
   useAddQuoteItem, useDeleteQuoteItem,
   useListServices, useListServiceDetails,
   useCreateWorkOrder,
+  ApiError,
 } from "@workspace/api-client-react";
 import type { QuoteItem } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -111,7 +112,7 @@ export default function CotizacionDetail() {
         toast({ title: "Orden de trabajo creada", description: order.orderNumber });
         navigate(`/ordenes/${order.id}`);
       },
-      onError: (e: any) => toast({ title: e?.response?.data?.error ?? "Error al crear orden", variant: "destructive" }),
+      onError: (e: ApiError<{ error: string }>) => toast({ title: (e.data?.error) ?? "Error al crear orden", variant: "destructive" }),
     });
   }
 

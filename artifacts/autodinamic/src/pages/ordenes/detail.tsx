@@ -7,6 +7,7 @@ import {
   useCloseWorkOrder,
   useCreateWorkOrder,
   useListQuotes,
+  ApiError,
 } from "@workspace/api-client-react";
 import type { WorkOrderItem } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -60,7 +61,7 @@ export default function OrdenDetail() {
       data: { mechanicId: parseInt(mechDialog.mechanicId) }
     }, {
       onSuccess: () => { invalidate(); setMechDialog({ open: false, mechanicId: "" }); toast({ title: "Mecánico asignado exitosamente" }); },
-      onError: (e: any) => toast({ title: e?.response?.data?.error ?? "Error al asignar", variant: "destructive" }),
+      onError: (e: ApiError<{ error: string }>) => toast({ title: (e.data?.error) ?? "Error al asignar", variant: "destructive" }),
     });
   }
 
@@ -72,9 +73,9 @@ export default function OrdenDetail() {
   }
 
   function handleCloseOrder() {
-    closeOrder.mutate({ id: orderId }, {
+    closeOrder.mutate({ id: orderId, data: { closedById: 0 } }, {
       onSuccess: () => { invalidate(); setCloseDialog(false); toast({ title: "Orden cerrada exitosamente" }); },
-      onError: (e: any) => toast({ title: e?.response?.data?.error ?? "Error al cerrar orden", variant: "destructive" }),
+      onError: (e: ApiError<{ error: string }>) => toast({ title: (e.data?.error) ?? "Error al cerrar orden", variant: "destructive" }),
     });
   }
 

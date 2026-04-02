@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, employees, insertEmployeeSchema } from "@workspace/db";
+import { db, employees, insertEmployeeSchema, employeeClassifications } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { requiresRole } from "../../middleware/auth";
 
@@ -97,5 +97,10 @@ router.delete(
     res.json({ message: "Empleado desactivado" });
   }
 );
+
+router.get("/employee-classifications", async (_req, res) => {
+  const rows = await db.select().from(employeeClassifications).orderBy(employeeClassifications.name);
+  res.json(rows);
+});
 
 export default router;

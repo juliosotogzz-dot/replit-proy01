@@ -51,7 +51,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6 p-6 md:p-8">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Panel de Actividad</h2>
         <p className="text-muted-foreground mt-2">
           Resumen general de la actividad del taller
         </p>

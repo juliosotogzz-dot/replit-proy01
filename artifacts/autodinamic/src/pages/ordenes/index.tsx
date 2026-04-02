@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useListWorkOrders, useCreateWorkOrder, useListQuotes, getListWorkOrdersQueryKey, getListQuotesQueryKey } from "@workspace/api-client-react";
+import { useListWorkOrders, useCreateWorkOrder, useListQuotes, getListWorkOrdersQueryKey, getListQuotesQueryKey, ApiError } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "wouter";
@@ -42,7 +42,7 @@ export default function Ordenes() {
         toast({ title: "Orden creada", description: `Se creó ${order.orderNumber}` });
         navigate(`/ordenes/${order.id}`);
       },
-      onError: (e: any) => toast({ title: e?.response?.data?.error ?? "Error al crear orden", variant: "destructive" }),
+      onError: (e: ApiError<{ error: string }>) => toast({ title: (e.data?.error) ?? "Error al crear orden", variant: "destructive" }),
     });
   }
 

@@ -239,17 +239,23 @@ router.post(
   "/work-orders/:id/items/:itemId/mechanics",
   requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
+    const orderId = parseInt(req.params.id);
     const itemId = parseInt(req.params.itemId);
     const { mechanicId } = req.body;
 
     if (!mechanicId) { res.status(400).json({ error: "Mecánico es requerido" }); return; }
+
+    const existingItem = await db.select({ id: workOrderItems.id }).from(workOrderItems)
+      .where(and(eq(workOrderItems.id, itemId), eq(workOrderItems.workOrderId, orderId)))
+      .limit(1);
+    if (!existingItem[0]) { res.status(404).json({ error: "Item no encontrado en esta orden" }); return; }
 
     const mech = await db.select().from(employees).where(eq(employees.id, mechanicId)).limit(1);
     if (!mech[0]) { res.status(404).json({ error: "Mecánico no encontrado" }); return; }
 
     await db.insert(workOrderItemMechanics).values({ workOrderItemId: itemId, mechanicId }).onConflictDoNothing();
 
-    await db.update(workOrders).set({ status: "En Proceso", updatedAt: new Date() }).where(eq(workOrders.id, parseInt(req.params.id)));
+    await db.update(workOrders).set({ status: "En Proceso", updatedAt: new Date() }).where(eq(workOrders.id, orderId));
 
     res.json({ message: "Mecánico asignado" });
   }
@@ -259,8 +265,14 @@ router.delete(
   "/work-orders/:id/items/:itemId/mechanics/:mechanicId",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
+    const orderId = parseInt(req.params.id);
     const itemId = parseInt(req.params.itemId);
     const mechanicId = parseInt(req.params.mechanicId);
+
+    const existingItem = await db.select({ id: workOrderItems.id }).from(workOrderItems)
+      .where(and(eq(workOrderItems.id, itemId), eq(workOrderItems.workOrderId, orderId)))
+      .limit(1);
+    if (!existingItem[0]) { res.status(404).json({ error: "Item no encontrado en esta orden" }); return; }
 
     await db.delete(workOrderItemMechanics).where(
       and(
@@ -277,12 +289,18 @@ router.post(
   "/work-orders/:id/items/:itemId/complete",
   requiresRole("Administrador", "Supervisor", "Mecánico"),
   async (req, res) => {
+    const orderId = parseInt(req.params.id);
     const itemId = parseInt(req.params.itemId);
+
+    const existingItem = await db.select({ id: workOrderItems.id }).from(workOrderItems)
+      .where(and(eq(workOrderItems.id, itemId), eq(workOrderItems.workOrderId, orderId)))
+      .limit(1);
+    if (!existingItem[0]) { res.status(404).json({ error: "Item no encontrado en esta orden" }); return; }
 
     const [item] = await db
       .update(workOrderItems)
       .set({ isCompleted: true, completedAt: new Date() })
-      .where(eq(workOrderItems.id, itemId))
+      .where(and(eq(workOrderItems.id, itemId), eq(workOrderItems.workOrderId, orderId)))
       .returning();
 
     if (!item) { res.status(404).json({ error: "Item no encontrado" }); return; }

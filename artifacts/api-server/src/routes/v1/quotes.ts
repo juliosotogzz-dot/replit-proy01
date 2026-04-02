@@ -213,7 +213,9 @@ router.put(
     const quoteId = parseInt(req.params.id);
     const itemId = parseInt(req.params.itemId);
 
-    const existing = await db.select().from(quoteItems).where(eq(quoteItems.id, itemId)).limit(1);
+    const existing = await db.select().from(quoteItems)
+      .where(and(eq(quoteItems.id, itemId), eq(quoteItems.quoteId, quoteId)))
+      .limit(1);
     if (!existing[0]) { res.status(404).json({ error: "Item no encontrado" }); return; }
 
     const parsed = insertQuoteItemSchema.omit({ quoteId: true, subtotal: true }).partial().safeParse(req.body);
@@ -244,7 +246,12 @@ router.delete(
     const quoteId = parseInt(req.params.id);
     const itemId = parseInt(req.params.itemId);
 
-    await db.delete(quoteItems).where(eq(quoteItems.id, itemId));
+    const existing = await db.select({ id: quoteItems.id }).from(quoteItems)
+      .where(and(eq(quoteItems.id, itemId), eq(quoteItems.quoteId, quoteId)))
+      .limit(1);
+    if (!existing[0]) { res.status(404).json({ error: "Item no encontrado" }); return; }
+
+    await db.delete(quoteItems).where(and(eq(quoteItems.id, itemId), eq(quoteItems.quoteId, quoteId)));
     await recalcTotal(quoteId);
     res.json({ message: "Item eliminado" });
   }
