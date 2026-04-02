@@ -42,6 +42,7 @@ app.use(
     store: new PgSession({
       pool,
       tableName: "session",
+      createTableIfMissing: true,
     }),
     secret: process.env.SESSION_SECRET ?? (() => { throw new Error("SESSION_SECRET env var is required"); })(),
     resave: false,
