@@ -7,8 +7,11 @@ import {
   vehicleModels,
   employees,
   servicesMaster,
+  insertQuoteSchema,
+  insertQuoteItemSchema,
 } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
+import { requiresRole } from "../../middleware/auth";
 
 const router: IRouter = Router();
 
@@ -47,8 +50,20 @@ async function getQuoteDetail(id: number) {
   if (!quote) return null;
 
   const items = await db
-    .select()
+    .select({
+      id: quoteItems.id,
+      quoteId: quoteItems.quoteId,
+      serviceId: quoteItems.serviceId,
+      serviceDetailId: quoteItems.serviceDetailId,
+      serviceName: servicesMaster.name,
+      description: quoteItems.description,
+      unitPrice: quoteItems.unitPrice,
+      quantity: quoteItems.quantity,
+      subtotal: quoteItems.subtotal,
+      createdAt: quoteItems.createdAt,
+    })
     .from(quoteItems)
+    .leftJoin(servicesMaster, eq(quoteItems.serviceId, servicesMaster.id))
     .where(eq(quoteItems.quoteId, id))
     .orderBy(quoteItems.id);
 
@@ -90,49 +105,54 @@ router.get("/quotes", async (req, res) => {
   res.json(rows);
 });
 
-router.post("/quotes", async (req, res) => {
-  const { customerId, vehicleModelId, vehiclePlate, vehicleYear, vehicleVin, notes, createdById, items } = req.body;
+router.post(
+  "/quotes",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const createdById = req.session.employeeId!;
 
-  if (!customerId || !vehicleModelId || !createdById) {
-    res.status(400).json({ error: "Cliente, modelo y empleado son requeridos" });
-    return;
-  }
+    const body = insertQuoteSchema
+      .omit({ status: true })
+      .extend({ items: insertQuoteItemSchema.omit({ quoteId: true, subtotal: true }).array().optional() })
+      .safeParse({ ...req.body, createdById });
 
-  const [quote] = await db
-    .insert(quotes)
-    .values({
-      quoteNumber: generateQuoteNumber(),
-      customerId,
-      vehicleModelId,
-      vehiclePlate,
-      vehicleYear,
-      vehicleVin,
-      notes,
-      createdById,
-      status: "Borrador",
-      totalAmount: "0",
-    })
-    .returning();
-
-  if (items && Array.isArray(items) && items.length > 0) {
-    for (const item of items) {
-      const subtotal = (parseFloat(item.unitPrice) * (item.quantity ?? 1)).toFixed(2);
-      await db.insert(quoteItems).values({
-        quoteId: quote.id,
-        serviceId: item.serviceId,
-        serviceDetailId: item.serviceDetailId ?? null,
-        description: item.description,
-        unitPrice: item.unitPrice,
-        quantity: item.quantity ?? 1,
-        subtotal,
-      });
+    if (!body.success) {
+      res.status(400).json({ error: "Datos inválidos", details: body.error.flatten() });
+      return;
     }
-    await recalcTotal(quote.id);
-  }
 
-  const detail = await getQuoteDetail(quote.id);
-  res.status(201).json(detail);
-});
+    const { items, ...quoteData } = body.data;
+
+    const [quote] = await db
+      .insert(quotes)
+      .values({
+        ...quoteData,
+        quoteNumber: generateQuoteNumber(),
+        status: "Borrador",
+        totalAmount: "0",
+      })
+      .returning();
+
+    if (items && items.length > 0) {
+      for (const item of items) {
+        const subtotal = (parseFloat(String(item.unitPrice)) * (item.quantity ?? 1)).toFixed(2);
+        await db.insert(quoteItems).values({
+          quoteId: quote.id,
+          serviceId: item.serviceId,
+          serviceDetailId: item.serviceDetailId ?? null,
+          description: item.description,
+          unitPrice: item.unitPrice,
+          quantity: item.quantity ?? 1,
+          subtotal,
+        });
+      }
+      await recalcTotal(quote.id);
+    }
+
+    const detail = await getQuoteDetail(quote.id);
+    res.status(201).json(detail);
+  }
+);
 
 router.get("/quotes/:id", async (req, res) => {
   const id = parseInt(req.params.id);
@@ -141,62 +161,93 @@ router.get("/quotes/:id", async (req, res) => {
   res.json(detail);
 });
 
-router.put("/quotes/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
-  const { customerId, vehicleModelId, vehiclePlate, vehicleYear, vehicleVin, notes, status } = req.body;
+router.put(
+  "/quotes/:id",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const id = parseInt(req.params.id);
 
-  await db.update(quotes).set({ customerId, vehicleModelId, vehiclePlate, vehicleYear, vehicleVin, notes, status, updatedAt: new Date() }).where(eq(quotes.id, id));
+    const parsed = insertQuoteSchema.partial().safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
+      return;
+    }
 
-  const detail = await getQuoteDetail(id);
-  if (!detail) { res.status(404).json({ error: "Cotización no encontrada" }); return; }
-  res.json(detail);
-});
+    await db.update(quotes).set({ ...parsed.data, updatedAt: new Date() }).where(eq(quotes.id, id));
 
-router.post("/quotes/:id/items", async (req, res) => {
-  const quoteId = parseInt(req.params.id);
-  const { serviceId, serviceDetailId, description, unitPrice, quantity } = req.body;
+    const detail = await getQuoteDetail(id);
+    if (!detail) { res.status(404).json({ error: "Cotización no encontrada" }); return; }
+    res.json(detail);
+  }
+);
 
-  const qty = quantity ?? 1;
-  const subtotal = (parseFloat(unitPrice) * qty).toFixed(2);
+router.post(
+  "/quotes/:id/items",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const quoteId = parseInt(req.params.id);
 
-  const [item] = await db
-    .insert(quoteItems)
-    .values({ quoteId, serviceId, serviceDetailId: serviceDetailId ?? null, description, unitPrice, quantity: qty, subtotal })
-    .returning();
+    const parsed = insertQuoteItemSchema.omit({ quoteId: true, subtotal: true }).safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
+      return;
+    }
 
-  await recalcTotal(quoteId);
-  res.status(201).json(item);
-});
+    const qty = parsed.data.quantity ?? 1;
+    const subtotal = (parseFloat(String(parsed.data.unitPrice)) * qty).toFixed(2);
 
-router.put("/quotes/:id/items/:itemId", async (req, res) => {
-  const quoteId = parseInt(req.params.id);
-  const itemId = parseInt(req.params.itemId);
-  const { description, unitPrice, quantity } = req.body;
+    const [item] = await db
+      .insert(quoteItems)
+      .values({ ...parsed.data, quoteId, quantity: qty, subtotal })
+      .returning();
 
-  const existing = await db.select().from(quoteItems).where(eq(quoteItems.id, itemId)).limit(1);
-  if (!existing[0]) { res.status(404).json({ error: "Item no encontrado" }); return; }
+    await recalcTotal(quoteId);
+    res.status(201).json(item);
+  }
+);
 
-  const newPrice = unitPrice ?? existing[0].unitPrice;
-  const newQty = quantity ?? existing[0].quantity;
-  const subtotal = (parseFloat(newPrice) * newQty).toFixed(2);
+router.put(
+  "/quotes/:id/items/:itemId",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const quoteId = parseInt(req.params.id);
+    const itemId = parseInt(req.params.itemId);
 
-  const [item] = await db
-    .update(quoteItems)
-    .set({ description, unitPrice: newPrice, quantity: newQty, subtotal })
-    .where(eq(quoteItems.id, itemId))
-    .returning();
+    const existing = await db.select().from(quoteItems).where(eq(quoteItems.id, itemId)).limit(1);
+    if (!existing[0]) { res.status(404).json({ error: "Item no encontrado" }); return; }
 
-  await recalcTotal(quoteId);
-  res.json(item);
-});
+    const parsed = insertQuoteItemSchema.omit({ quoteId: true, subtotal: true }).partial().safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
+      return;
+    }
 
-router.delete("/quotes/:id/items/:itemId", async (req, res) => {
-  const quoteId = parseInt(req.params.id);
-  const itemId = parseInt(req.params.itemId);
+    const newPrice = parsed.data.unitPrice ?? existing[0].unitPrice;
+    const newQty = parsed.data.quantity ?? existing[0].quantity;
+    const subtotal = (parseFloat(String(newPrice)) * newQty).toFixed(2);
 
-  await db.delete(quoteItems).where(eq(quoteItems.id, itemId));
-  await recalcTotal(quoteId);
-  res.json({ message: "Item eliminado" });
-});
+    const [item] = await db
+      .update(quoteItems)
+      .set({ ...parsed.data, quantity: newQty, unitPrice: newPrice, subtotal })
+      .where(eq(quoteItems.id, itemId))
+      .returning();
+
+    await recalcTotal(quoteId);
+    res.json(item);
+  }
+);
+
+router.delete(
+  "/quotes/:id/items/:itemId",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const quoteId = parseInt(req.params.id);
+    const itemId = parseInt(req.params.itemId);
+
+    await db.delete(quoteItems).where(eq(quoteItems.id, itemId));
+    await recalcTotal(quoteId);
+    res.json({ message: "Item eliminado" });
+  }
+);
 
 export default router;

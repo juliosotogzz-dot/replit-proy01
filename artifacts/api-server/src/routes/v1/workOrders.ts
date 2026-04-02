@@ -12,6 +12,7 @@ import {
   servicesMaster,
 } from "@workspace/db";
 import { eq, and, sql, count } from "drizzle-orm";
+import { requiresRole } from "../../middleware/auth";
 
 const router: IRouter = Router();
 
@@ -147,49 +148,55 @@ router.get("/work-orders", async (req, res) => {
   res.json(withCounts);
 });
 
-router.post("/work-orders", async (req, res) => {
-  const { quoteId, createdById } = req.body;
-  if (!quoteId || !createdById) {
-    res.status(400).json({ error: "Cotización y empleado son requeridos" });
-    return;
+router.post(
+  "/work-orders",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const { quoteId } = req.body;
+    if (!quoteId) {
+      res.status(400).json({ error: "Cotización es requerida" });
+      return;
+    }
+
+    const createdById = req.session.employeeId!;
+
+    const [quote] = await db.select().from(quotes).where(eq(quotes.id, quoteId)).limit(1);
+    if (!quote) { res.status(404).json({ error: "Cotización no encontrada" }); return; }
+
+    const [wo] = await db
+      .insert(workOrders)
+      .values({
+        orderNumber: generateOrderNumber(),
+        quoteId: quote.id,
+        customerId: quote.customerId,
+        vehicleModelId: quote.vehicleModelId,
+        vehiclePlate: quote.vehiclePlate,
+        vehicleYear: quote.vehicleYear,
+        vehicleVin: quote.vehicleVin,
+        status: "Abierta",
+        totalAmount: quote.totalAmount,
+        createdById,
+      })
+      .returning();
+
+    const sourceItems = await db.select().from(quoteItems).where(eq(quoteItems.quoteId, quoteId));
+    for (const item of sourceItems) {
+      await db.insert(workOrderItems).values({
+        workOrderId: wo.id,
+        serviceId: item.serviceId,
+        description: item.description,
+        unitPrice: item.unitPrice,
+        quantity: item.quantity,
+        subtotal: item.subtotal,
+      });
+    }
+
+    await db.update(quotes).set({ status: "Aprobada", updatedAt: new Date() }).where(eq(quotes.id, quoteId));
+
+    const detail = await getWorkOrderDetail(wo.id);
+    res.status(201).json(detail);
   }
-
-  const [quote] = await db.select().from(quotes).where(eq(quotes.id, quoteId)).limit(1);
-  if (!quote) { res.status(404).json({ error: "Cotización no encontrada" }); return; }
-
-  const [wo] = await db
-    .insert(workOrders)
-    .values({
-      orderNumber: generateOrderNumber(),
-      quoteId: quote.id,
-      customerId: quote.customerId,
-      vehicleModelId: quote.vehicleModelId,
-      vehiclePlate: quote.vehiclePlate,
-      vehicleYear: quote.vehicleYear,
-      vehicleVin: quote.vehicleVin,
-      status: "Abierta",
-      totalAmount: quote.totalAmount,
-      createdById,
-    })
-    .returning();
-
-  const sourceItems = await db.select().from(quoteItems).where(eq(quoteItems.quoteId, quoteId));
-  for (const item of sourceItems) {
-    await db.insert(workOrderItems).values({
-      workOrderId: wo.id,
-      serviceId: item.serviceId,
-      description: item.description,
-      unitPrice: item.unitPrice,
-      quantity: item.quantity,
-      subtotal: item.subtotal,
-    });
-  }
-
-  await db.update(quotes).set({ status: "Aprobada", updatedAt: new Date() }).where(eq(quotes.id, quoteId));
-
-  const detail = await getWorkOrderDetail(wo.id);
-  res.status(201).json(detail);
-});
+);
 
 router.get("/work-orders/:id", async (req, res) => {
   const id = parseInt(req.params.id);
@@ -198,78 +205,104 @@ router.get("/work-orders/:id", async (req, res) => {
   res.json(detail);
 });
 
-router.post("/work-orders/:id/close", async (req, res) => {
-  const id = parseInt(req.params.id);
-  const { closedById } = req.body ?? {};
+router.post(
+  "/work-orders/:id/close",
+  requiresRole("Administrador", "Supervisor"),
+  async (req, res) => {
+    const id = parseInt(req.params.id);
+    const closedById = req.session.employeeId!;
 
-  const [wo] = await db.select().from(workOrders).where(eq(workOrders.id, id)).limit(1);
-  if (!wo) { res.status(404).json({ error: "Orden no encontrada" }); return; }
-  if (wo.status === "Cerrada") { res.status(400).json({ error: "La orden ya está cerrada" }); return; }
+    const [wo] = await db.select().from(workOrders).where(eq(workOrders.id, id)).limit(1);
+    if (!wo) { res.status(404).json({ error: "Orden no encontrada" }); return; }
+    if (wo.status === "Cerrada") { res.status(400).json({ error: "La orden ya está cerrada" }); return; }
 
-  await db.update(workOrders).set({
-    status: "Cerrada",
-    closedById: closedById ?? null,
-    closedAt: new Date(),
-    updatedAt: new Date(),
-  }).where(eq(workOrders.id, id));
+    const allItems = await db.select().from(workOrderItems).where(eq(workOrderItems.workOrderId, id));
+    const hasIncomplete = allItems.some((item) => !item.isCompleted);
+    if (hasIncomplete) {
+      res.status(400).json({ error: "No se puede cerrar la orden: existen servicios sin completar" });
+      return;
+    }
 
-  const detail = await getWorkOrderDetail(id);
-  res.json(detail);
-});
+    await db.update(workOrders).set({
+      status: "Cerrada",
+      closedById,
+      closedAt: new Date(),
+      updatedAt: new Date(),
+    }).where(eq(workOrders.id, id));
 
-router.post("/work-orders/:id/items/:itemId/mechanics", async (req, res) => {
-  const itemId = parseInt(req.params.itemId);
-  const { mechanicId } = req.body;
+    const detail = await getWorkOrderDetail(id);
+    res.json(detail);
+  }
+);
 
-  if (!mechanicId) { res.status(400).json({ error: "Mecánico es requerido" }); return; }
+router.post(
+  "/work-orders/:id/items/:itemId/mechanics",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const itemId = parseInt(req.params.itemId);
+    const { mechanicId } = req.body;
 
-  await db.insert(workOrderItemMechanics).values({ workOrderItemId: itemId, mechanicId }).onConflictDoNothing();
+    if (!mechanicId) { res.status(400).json({ error: "Mecánico es requerido" }); return; }
 
-  await db.update(workOrders).set({ status: "En Proceso", updatedAt: new Date() }).where(eq(workOrders.id, parseInt(req.params.id)));
+    const mech = await db.select().from(employees).where(eq(employees.id, mechanicId)).limit(1);
+    if (!mech[0]) { res.status(404).json({ error: "Mecánico no encontrado" }); return; }
 
-  res.json({ message: "Mecánico asignado" });
-});
+    await db.insert(workOrderItemMechanics).values({ workOrderItemId: itemId, mechanicId }).onConflictDoNothing();
 
-router.delete("/work-orders/:id/items/:itemId/mechanics/:mechanicId", async (req, res) => {
-  const itemId = parseInt(req.params.itemId);
-  const mechanicId = parseInt(req.params.mechanicId);
+    await db.update(workOrders).set({ status: "En Proceso", updatedAt: new Date() }).where(eq(workOrders.id, parseInt(req.params.id)));
 
-  await db.delete(workOrderItemMechanics).where(
-    and(
-      eq(workOrderItemMechanics.workOrderItemId, itemId),
-      eq(workOrderItemMechanics.mechanicId, mechanicId)
-    )
-  );
+    res.json({ message: "Mecánico asignado" });
+  }
+);
 
-  res.json({ message: "Mecánico removido" });
-});
+router.delete(
+  "/work-orders/:id/items/:itemId/mechanics/:mechanicId",
+  requiresRole("Administrador", "Supervisor"),
+  async (req, res) => {
+    const itemId = parseInt(req.params.itemId);
+    const mechanicId = parseInt(req.params.mechanicId);
 
-router.post("/work-orders/:id/items/:itemId/complete", async (req, res) => {
-  const itemId = parseInt(req.params.itemId);
+    await db.delete(workOrderItemMechanics).where(
+      and(
+        eq(workOrderItemMechanics.workOrderItemId, itemId),
+        eq(workOrderItemMechanics.mechanicId, mechanicId)
+      )
+    );
 
-  const [item] = await db
-    .update(workOrderItems)
-    .set({ isCompleted: true, completedAt: new Date() })
-    .where(eq(workOrderItems.id, itemId))
-    .returning();
+    res.json({ message: "Mecánico removido" });
+  }
+);
 
-  if (!item) { res.status(404).json({ error: "Item no encontrado" }); return; }
+router.post(
+  "/work-orders/:id/items/:itemId/complete",
+  requiresRole("Administrador", "Supervisor", "Mecánico"),
+  async (req, res) => {
+    const itemId = parseInt(req.params.itemId);
 
-  const [svc] = await db.select({ name: servicesMaster.name }).from(servicesMaster).where(eq(servicesMaster.id, item.serviceId)).limit(1);
+    const [item] = await db
+      .update(workOrderItems)
+      .set({ isCompleted: true, completedAt: new Date() })
+      .where(eq(workOrderItems.id, itemId))
+      .returning();
 
-  const mechanics = await db
-    .select({
-      mechanicId: workOrderItemMechanics.mechanicId,
-      mechanicName: sql<string>`${employees.firstName} || ' ' || ${employees.lastName}`,
-      employeeNumber: employees.employeeNumber,
-      assignedAt: workOrderItemMechanics.assignedAt,
-    })
-    .from(workOrderItemMechanics)
-    .leftJoin(employees, eq(workOrderItemMechanics.mechanicId, employees.id))
-    .where(eq(workOrderItemMechanics.workOrderItemId, itemId));
+    if (!item) { res.status(404).json({ error: "Item no encontrado" }); return; }
 
-  res.json({ ...item, serviceName: svc?.name ?? "", mechanics });
-});
+    const [svc] = await db.select({ name: servicesMaster.name }).from(servicesMaster).where(eq(servicesMaster.id, item.serviceId)).limit(1);
+
+    const mechanics = await db
+      .select({
+        mechanicId: workOrderItemMechanics.mechanicId,
+        mechanicName: sql<string>`${employees.firstName} || ' ' || ${employees.lastName}`,
+        employeeNumber: employees.employeeNumber,
+        assignedAt: workOrderItemMechanics.assignedAt,
+      })
+      .from(workOrderItemMechanics)
+      .leftJoin(employees, eq(workOrderItemMechanics.mechanicId, employees.id))
+      .where(eq(workOrderItemMechanics.workOrderItemId, itemId));
+
+    res.json({ ...item, serviceName: svc?.name ?? "", mechanics });
+  }
+);
 
 router.get("/dashboard/summary", async (_req, res) => {
   const today = new Date();

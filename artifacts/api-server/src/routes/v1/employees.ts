@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
-import { db, employees } from "@workspace/db";
+import { db, employees, insertEmployeeSchema } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
+import { requiresRole } from "../../middleware/auth";
 
 const router: IRouter = Router();
 
@@ -25,37 +26,20 @@ router.get("/employees", async (req, res) => {
   res.json(result);
 });
 
-router.post("/employees", async (req, res) => {
-  const {
-    employeeNumber,
-    firstName,
-    lastName,
-    classification,
-    email,
-    phone,
-    isActive,
-  } = req.body;
+router.post(
+  "/employees",
+  requiresRole("Administrador", "Supervisor"),
+  async (req, res) => {
+    const parsed = insertEmployeeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
+      return;
+    }
 
-  if (!employeeNumber || !firstName || !lastName || !classification) {
-    res.status(400).json({ error: "Campos requeridos faltantes" });
-    return;
+    const [employee] = await db.insert(employees).values(parsed.data).returning();
+    res.status(201).json(employee);
   }
-
-  const [employee] = await db
-    .insert(employees)
-    .values({
-      employeeNumber,
-      firstName,
-      lastName,
-      classification,
-      email: email ?? null,
-      phone: phone ?? null,
-      isActive: isActive ?? true,
-    })
-    .returning();
-
-  res.status(201).json(employee);
-});
+);
 
 router.get("/employees/:id", async (req, res) => {
   const id = parseInt(req.params.id);
@@ -73,42 +57,45 @@ router.get("/employees/:id", async (req, res) => {
   res.json(employee);
 });
 
-router.put("/employees/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
-  const { firstName, lastName, classification, email, phone, isActive } =
-    req.body;
+router.put(
+  "/employees/:id",
+  requiresRole("Administrador", "Supervisor"),
+  async (req, res) => {
+    const id = parseInt(req.params.id);
+    const parsed = insertEmployeeSchema.partial().safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
+      return;
+    }
 
-  const [employee] = await db
-    .update(employees)
-    .set({
-      firstName,
-      lastName,
-      classification,
-      email: email ?? null,
-      phone: phone ?? null,
-      isActive,
-      updatedAt: new Date(),
-    })
-    .where(eq(employees.id, id))
-    .returning();
+    const [employee] = await db
+      .update(employees)
+      .set({ ...parsed.data, updatedAt: new Date() })
+      .where(eq(employees.id, id))
+      .returning();
 
-  if (!employee) {
-    res.status(404).json({ error: "Empleado no encontrado" });
-    return;
+    if (!employee) {
+      res.status(404).json({ error: "Empleado no encontrado" });
+      return;
+    }
+
+    res.json(employee);
   }
+);
 
-  res.json(employee);
-});
+router.delete(
+  "/employees/:id",
+  requiresRole("Administrador"),
+  async (req, res) => {
+    const id = parseInt(req.params.id);
 
-router.delete("/employees/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
+    await db
+      .update(employees)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(employees.id, id));
 
-  await db
-    .update(employees)
-    .set({ isActive: false, updatedAt: new Date() })
-    .where(eq(employees.id, id));
-
-  res.json({ message: "Empleado desactivado" });
-});
+    res.json({ message: "Empleado desactivado" });
+  }
+);
 
 export default router;

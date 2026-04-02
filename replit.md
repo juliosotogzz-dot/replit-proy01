@@ -53,14 +53,30 @@ Automotive workshop management system for auto shop staff (receptionists, superv
 ### Frontend Pages (artifacts/autodinamic/src/pages/)
 - `/login` — branded login page (employee number only)
 - `/dashboard` — metrics overview using useGetDashboardSummary
-- `/cotizaciones` — quotes list and management
-- `/cotizaciones/:id` — quote detail
-- `/ordenes` — work orders list
-- `/ordenes/:id` — work order detail with mechanic assignment and completion
-- `/catalogo/empleados` — employee catalog CRUD
-- `/catalogo/clientes` — customer catalog CRUD
-- `/catalogo/vehiculos` — vehicle brands/categories/models (tabbed)
-- `/catalogo/servicios` — services master + service details (tabbed)
+- `/cotizaciones` — quotes list + "Nueva Cotización" button (create dialog with customer/vehicle selection)
+- `/cotizaciones/:id` — quote detail; Borrador status shows "Agregar Servicio" button and "Crear Orden de Trabajo" button
+- `/ordenes` — work orders list + "Nueva Orden" button (create from Borrador quote)
+- `/ordenes/:id` — work order detail with Asignar/Completar per-item actions, close order (requires all items complete)
+- `/catalogo/empleados` — full CRUD (create/edit/deactivate) with dialog forms
+- `/catalogo/clientes` — full CRUD (create/edit/deactivate) with dialog forms
+- `/catalogo/vehiculos` — tabbed CRUD for brands/categories/models
+- `/catalogo/servicios` — tabbed CRUD for service master + pricing details by model
+
+### API Security (artifacts/api-server/src/middleware/auth.ts)
+- `requiresAuth` applied globally to all routes except /api/auth/* and /api/healthz
+- `requiresRole(...roles)` applied per endpoint:
+  - Reads: no additional role guard (any authenticated user)
+  - Catalog mutations: Administrador, Supervisor
+  - Catalog deletes: Administrador only
+  - Quote/Order creates: Administrador, Supervisor, Recepcionista
+  - Mechanic assignment: Administrador, Supervisor, Recepcionista
+  - Close order: Administrador, Supervisor only
+  - Complete service item: Administrador, Supervisor, Mecánico
+
+### Business Rules
+- Work order can ONLY be closed if ALL work_order_items.isCompleted = true
+- Creating a work order from a quote automatically sets quote status to "Aprobada"
+- Work order status transitions: Abierta → En Proceso (on first mechanic assign) → Cerrada
 
 ### Vite Proxy
 The Vite dev server proxies `/api/*` requests to `http://localhost:8080`.

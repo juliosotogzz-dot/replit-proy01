@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
-import { db, customers } from "@workspace/db";
+import { db, customers, insertCustomerSchema } from "@workspace/db";
 import { eq, and, or, ilike } from "drizzle-orm";
+import { requiresRole } from "../../middleware/auth";
 
 const router: IRouter = Router();
 
@@ -33,21 +34,20 @@ router.get("/customers", async (req, res) => {
   res.json(result);
 });
 
-router.post("/customers", async (req, res) => {
-  const { firstName, lastName, email, phone, address, isActive } = req.body;
+router.post(
+  "/customers",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const parsed = insertCustomerSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
+      return;
+    }
 
-  if (!firstName || !lastName) {
-    res.status(400).json({ error: "Nombre y apellido son requeridos" });
-    return;
+    const [customer] = await db.insert(customers).values(parsed.data).returning();
+    res.status(201).json(customer);
   }
-
-  const [customer] = await db
-    .insert(customers)
-    .values({ firstName, lastName, email, phone, address, isActive: isActive ?? true })
-    .returning();
-
-  res.status(201).json(customer);
-});
+);
 
 router.get("/customers/:id", async (req, res) => {
   const id = parseInt(req.params.id);
@@ -64,27 +64,39 @@ router.get("/customers/:id", async (req, res) => {
   res.json(customer);
 });
 
-router.put("/customers/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
-  const { firstName, lastName, email, phone, address, isActive } = req.body;
+router.put(
+  "/customers/:id",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const id = parseInt(req.params.id);
+    const parsed = insertCustomerSchema.partial().safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
+      return;
+    }
 
-  const [customer] = await db
-    .update(customers)
-    .set({ firstName, lastName, email, phone, address, isActive, updatedAt: new Date() })
-    .where(eq(customers.id, id))
-    .returning();
+    const [customer] = await db
+      .update(customers)
+      .set({ ...parsed.data, updatedAt: new Date() })
+      .where(eq(customers.id, id))
+      .returning();
 
-  if (!customer) {
-    res.status(404).json({ error: "Cliente no encontrado" });
-    return;
+    if (!customer) {
+      res.status(404).json({ error: "Cliente no encontrado" });
+      return;
+    }
+    res.json(customer);
   }
-  res.json(customer);
-});
+);
 
-router.delete("/customers/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
-  await db.update(customers).set({ isActive: false, updatedAt: new Date() }).where(eq(customers.id, id));
-  res.json({ message: "Cliente desactivado" });
-});
+router.delete(
+  "/customers/:id",
+  requiresRole("Administrador", "Supervisor"),
+  async (req, res) => {
+    const id = parseInt(req.params.id);
+    await db.update(customers).set({ isActive: false, updatedAt: new Date() }).where(eq(customers.id, id));
+    res.json({ message: "Cliente desactivado" });
+  }
+);
 
 export default router;
