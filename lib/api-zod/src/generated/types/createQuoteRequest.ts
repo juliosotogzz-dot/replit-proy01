@@ -14,6 +14,5 @@ export interface CreateQuoteRequest {
   vehicleYear?: number | null;
   vehicleVin?: string | null;
   notes?: string | null;
-  createdById: number;
   items?: AddQuoteItemRequest[];
 }

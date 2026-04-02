@@ -8,29 +8,25 @@ const router: IRouter = Router();
 router.get("/customers", async (req, res) => {
   const { isActive, search } = req.query;
 
-  let query = db.select().from(customers).$dynamic();
+  const s = search ? `%${search}%` : null;
 
-  const conditions = [];
-  if (isActive !== undefined) {
-    conditions.push(eq(customers.isActive, isActive === "true"));
-  }
-  if (search) {
-    const s = `%${search}%`;
-    conditions.push(
-      or(
-        ilike(customers.firstName, s),
-        ilike(customers.lastName, s),
-        ilike(customers.email, s),
-        ilike(customers.phone, s)
+  const result = await db
+    .select()
+    .from(customers)
+    .where(
+      and(
+        isActive !== undefined ? eq(customers.isActive, isActive === "true") : undefined,
+        s
+          ? or(
+              ilike(customers.firstName, s),
+              ilike(customers.lastName, s),
+              ilike(customers.email, s),
+              ilike(customers.phone, s)
+            )
+          : undefined
       )
-    );
-  }
-
-  if (conditions.length > 0) {
-    query = query.where(and(...conditions));
-  }
-
-  const result = await query.orderBy(customers.firstName);
+    )
+    .orderBy(customers.firstName);
   res.json(result);
 });
 
@@ -50,7 +46,7 @@ router.post(
 );
 
 router.get("/customers/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string);
   const [customer] = await db
     .select()
     .from(customers)
@@ -68,7 +64,7 @@ router.put(
   "/customers/:id",
   requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const parsed = insertCustomerSchema.partial().safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
@@ -93,7 +89,7 @@ router.delete(
   "/customers/:id",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     await db.update(customers).set({ isActive: false, updatedAt: new Date() }).where(eq(customers.id, id));
     res.json({ message: "Cliente desactivado" });
   }

@@ -7,5 +7,5 @@
  */
 
 export interface CloseWorkOrderRequest {
-  closedById: number;
+  [key: string]: unknown;
 }

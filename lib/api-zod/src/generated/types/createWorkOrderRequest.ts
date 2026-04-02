@@ -8,5 +8,4 @@
 
 export interface CreateWorkOrderRequest {
   quoteId: number;
-  createdById: number;
 }

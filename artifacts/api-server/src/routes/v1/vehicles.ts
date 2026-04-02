@@ -38,7 +38,7 @@ router.put(
   "/vehicle-brands/:id",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const parsed = insertVehicleBrandSchema.partial().safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
@@ -54,7 +54,7 @@ router.delete(
   "/vehicle-brands/:id",
   requiresRole("Administrador"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     await db.update(vehicleBrands).set({ isActive: false }).where(eq(vehicleBrands.id, id));
     res.json({ message: "Marca desactivada" });
   }
@@ -85,7 +85,7 @@ router.put(
   "/vehicle-categories/:id",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const parsed = insertVehicleCategorySchema.partial().safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
@@ -101,7 +101,7 @@ router.delete(
   "/vehicle-categories/:id",
   requiresRole("Administrador"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     await db.update(vehicleCategories).set({ isActive: false }).where(eq(vehicleCategories.id, id));
     res.json({ message: "Categoría desactivada" });
   }
@@ -129,8 +129,8 @@ router.get("/vehicle-models", async (req, res) => {
     .leftJoin(vehicleCategories, eq(vehicleModels.categoryId, vehicleCategories.id))
     .where(
       and(
-        brandId ? eq(vehicleModels.brandId, parseInt(brandId as string)) : undefined,
-        categoryId ? eq(vehicleModels.categoryId, parseInt(categoryId as string)) : undefined
+        brandId ? eq(vehicleModels.brandId, parseInt(String(brandId))) : undefined,
+        categoryId ? eq(vehicleModels.categoryId, parseInt(String(categoryId))) : undefined
       )
     )
     .orderBy(vehicleModels.name);
@@ -175,7 +175,7 @@ router.put(
   "/vehicle-models/:id",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const parsed = insertVehicleModelSchema.partial().safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
@@ -210,7 +210,7 @@ router.delete(
   "/vehicle-models/:id",
   requiresRole("Administrador"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     await db.update(vehicleModels).set({ isActive: false }).where(eq(vehicleModels.id, id));
     res.json({ message: "Modelo desactivado" });
   }

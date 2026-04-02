@@ -613,7 +613,6 @@ export const CreateQuoteBody = zod.object({
   vehicleYear: zod.number().nullish(),
   vehicleVin: zod.string().nullish(),
   notes: zod.string().nullish(),
-  createdById: zod.number(),
   items: zod
     .array(
       zod.object({
@@ -802,7 +801,6 @@ export const ListWorkOrdersResponse = zod.array(ListWorkOrdersResponseItem);
  */
 export const CreateWorkOrderBody = zod.object({
   quoteId: zod.number(),
-  createdById: zod.number(),
 });
 
 /**
@@ -866,9 +864,7 @@ export const CloseWorkOrderParams = zod.object({
   id: zod.coerce.number(),
 });
 
-export const CloseWorkOrderBody = zod.object({
-  closedById: zod.number(),
-});
+export const CloseWorkOrderBody = zod.object({}).passthrough();
 
 export const CloseWorkOrderResponse = zod.object({
   id: zod.number(),

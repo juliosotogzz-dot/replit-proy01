@@ -43,7 +43,7 @@ app.use(
       pool,
       tableName: "session",
     }),
-    secret: process.env.SESSION_SECRET ?? "autodinamic-secret-2024",
+    secret: process.env.SESSION_SECRET ?? (() => { throw new Error("SESSION_SECRET env var is required"); })(),
     resave: false,
     saveUninitialized: false,
     cookie: {

@@ -4,6 +4,7 @@ import {
   workOrders,
   workOrderItems,
   workOrderItemMechanics,
+  workOrderServicesCompleted,
   quotes,
   quoteItems,
   customers,
@@ -98,10 +99,6 @@ async function getWorkOrderDetail(id: number) {
 router.get("/work-orders", async (req, res) => {
   const { status, customerId } = req.query;
 
-  const conditions = [];
-  if (status) conditions.push(eq(workOrders.status, status as string));
-  if (customerId) conditions.push(eq(workOrders.customerId, parseInt(customerId as string)));
-
   const rows = await db
     .select({
       id: workOrders.id,
@@ -122,7 +119,12 @@ router.get("/work-orders", async (req, res) => {
     .leftJoin(quotes, eq(workOrders.quoteId, quotes.id))
     .leftJoin(customers, eq(workOrders.customerId, customers.id))
     .leftJoin(vehicleModels, eq(workOrders.vehicleModelId, vehicleModels.id))
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .where(
+      and(
+        status ? eq(workOrders.status, String(status) as "Abierta" | "En Proceso" | "Cerrada") : undefined,
+        customerId ? eq(workOrders.customerId, parseInt(String(customerId))) : undefined
+      )
+    )
     .orderBy(sql`${workOrders.createdAt} desc`);
 
   const withCounts = await Promise.all(
@@ -199,7 +201,7 @@ router.post(
 );
 
 router.get("/work-orders/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string);
   const detail = await getWorkOrderDetail(id);
   if (!detail) { res.status(404).json({ error: "Orden de trabajo no encontrada" }); return; }
   res.json(detail);
@@ -209,7 +211,7 @@ router.post(
   "/work-orders/:id/close",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const closedById = req.session.employeeId!;
 
     const [wo] = await db.select().from(workOrders).where(eq(workOrders.id, id)).limit(1);
@@ -239,8 +241,8 @@ router.post(
   "/work-orders/:id/items/:itemId/mechanics",
   requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
-    const orderId = parseInt(req.params.id);
-    const itemId = parseInt(req.params.itemId);
+    const orderId = parseInt(req.params.id as string);
+    const itemId = parseInt(req.params.itemId as string);
     const { mechanicId } = req.body;
 
     if (!mechanicId) { res.status(400).json({ error: "Mecánico es requerido" }); return; }
@@ -265,9 +267,9 @@ router.delete(
   "/work-orders/:id/items/:itemId/mechanics/:mechanicId",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
-    const orderId = parseInt(req.params.id);
-    const itemId = parseInt(req.params.itemId);
-    const mechanicId = parseInt(req.params.mechanicId);
+    const orderId = parseInt(req.params.id as string);
+    const itemId = parseInt(req.params.itemId as string);
+    const mechanicId = parseInt(req.params.mechanicId as string);
 
     const existingItem = await db.select({ id: workOrderItems.id }).from(workOrderItems)
       .where(and(eq(workOrderItems.id, itemId), eq(workOrderItems.workOrderId, orderId)))
@@ -289,21 +291,28 @@ router.post(
   "/work-orders/:id/items/:itemId/complete",
   requiresRole("Administrador", "Supervisor", "Mecánico"),
   async (req, res) => {
-    const orderId = parseInt(req.params.id);
-    const itemId = parseInt(req.params.itemId);
+    const orderId = parseInt(req.params.id as string);
+    const itemId = parseInt(req.params.itemId as string);
 
     const existingItem = await db.select({ id: workOrderItems.id }).from(workOrderItems)
       .where(and(eq(workOrderItems.id, itemId), eq(workOrderItems.workOrderId, orderId)))
       .limit(1);
     if (!existingItem[0]) { res.status(404).json({ error: "Item no encontrado en esta orden" }); return; }
 
+    const completedAt = new Date();
     const [item] = await db
       .update(workOrderItems)
-      .set({ isCompleted: true, completedAt: new Date() })
+      .set({ isCompleted: true, completedAt })
       .where(and(eq(workOrderItems.id, itemId), eq(workOrderItems.workOrderId, orderId)))
       .returning();
 
     if (!item) { res.status(404).json({ error: "Item no encontrado" }); return; }
+
+    await db.insert(workOrderServicesCompleted).values({
+      workOrderItemId: itemId,
+      completedById: req.session.employeeId!,
+      completedAt,
+    });
 
     const [svc] = await db.select({ name: servicesMaster.name }).from(servicesMaster).where(eq(servicesMaster.id, item.serviceId)).limit(1);
 

@@ -104,7 +104,7 @@ export default function CotizacionDetail() {
   }
 
   function handleCreateOrder() {
-    createOrder.mutate({ data: { quoteId, createdById: 0 } }, {
+    createOrder.mutate({ data: { quoteId } }, {
       onSuccess: (order) => {
         qc.invalidateQueries({ queryKey: ["listWorkOrders"] });
         invalidate();

@@ -56,7 +56,6 @@ export default function Cotizaciones() {
         vehicleYear: form.vehicleYear ? parseInt(form.vehicleYear) : null,
         vehicleVin: form.vehicleVin || null,
         notes: form.notes || null,
-        createdById: 0,
       }
     }, {
       onSuccess: (quote) => {

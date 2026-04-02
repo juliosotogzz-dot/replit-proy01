@@ -78,10 +78,6 @@ function generateQuoteNumber() {
 router.get("/quotes", async (req, res) => {
   const { status, customerId } = req.query;
 
-  const conditions = [];
-  if (status) conditions.push(eq(quotes.status, status as string));
-  if (customerId) conditions.push(eq(quotes.customerId, parseInt(customerId as string)));
-
   const rows = await db
     .select({
       id: quotes.id,
@@ -99,7 +95,12 @@ router.get("/quotes", async (req, res) => {
     .from(quotes)
     .leftJoin(customers, eq(quotes.customerId, customers.id))
     .leftJoin(vehicleModels, eq(quotes.vehicleModelId, vehicleModels.id))
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .where(
+      and(
+        status ? eq(quotes.status, String(status) as "Borrador" | "Aprobada" | "Cancelada") : undefined,
+        customerId ? eq(quotes.customerId, parseInt(String(customerId))) : undefined
+      )
+    )
     .orderBy(sql`${quotes.createdAt} desc`);
 
   res.json(rows);
@@ -155,7 +156,7 @@ router.post(
 );
 
 router.get("/quotes/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string);
   const detail = await getQuoteDetail(id);
   if (!detail) { res.status(404).json({ error: "Cotización no encontrada" }); return; }
   res.json(detail);
@@ -165,7 +166,7 @@ router.put(
   "/quotes/:id",
   requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
 
     const parsed = insertQuoteSchema.partial().safeParse(req.body);
     if (!parsed.success) {
@@ -185,7 +186,7 @@ router.post(
   "/quotes/:id/items",
   requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
-    const quoteId = parseInt(req.params.id);
+    const quoteId = parseInt(req.params.id as string);
 
     const parsed = insertQuoteItemSchema.omit({ quoteId: true, subtotal: true }).safeParse(req.body);
     if (!parsed.success) {
@@ -210,8 +211,8 @@ router.put(
   "/quotes/:id/items/:itemId",
   requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
-    const quoteId = parseInt(req.params.id);
-    const itemId = parseInt(req.params.itemId);
+    const quoteId = parseInt(req.params.id as string);
+    const itemId = parseInt(req.params.itemId as string);
 
     const existing = await db.select().from(quoteItems)
       .where(and(eq(quoteItems.id, itemId), eq(quoteItems.quoteId, quoteId)))
@@ -243,8 +244,8 @@ router.delete(
   "/quotes/:id/items/:itemId",
   requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
-    const quoteId = parseInt(req.params.id);
-    const itemId = parseInt(req.params.itemId);
+    const quoteId = parseInt(req.params.id as string);
+    const itemId = parseInt(req.params.itemId as string);
 
     const existing = await db.select({ id: quoteItems.id }).from(quoteItems)
       .where(and(eq(quoteItems.id, itemId), eq(quoteItems.quoteId, quoteId)))

@@ -73,7 +73,7 @@ export default function OrdenDetail() {
   }
 
   function handleCloseOrder() {
-    closeOrder.mutate({ id: orderId, data: { closedById: 0 } }, {
+    closeOrder.mutate({ id: orderId, data: {} }, {
       onSuccess: () => { invalidate(); setCloseDialog(false); toast({ title: "Orden cerrada exitosamente" }); },
       onError: (e: ApiError<{ error: string }>) => toast({ title: (e.data?.error) ?? "Error al cerrar orden", variant: "destructive" }),
     });

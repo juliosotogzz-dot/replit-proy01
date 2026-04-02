@@ -292,7 +292,6 @@ export interface CreateQuoteRequest {
   vehicleYear?: number | null;
   vehicleVin?: string | null;
   notes?: string | null;
-  createdById: number;
   items?: AddQuoteItemRequest[];
 }
 
@@ -388,11 +387,10 @@ export interface WorkOrderDetail {
 
 export interface CreateWorkOrderRequest {
   quoteId: number;
-  createdById: number;
 }
 
 export interface CloseWorkOrderRequest {
-  closedById: number;
+  [key: string]: unknown;
 }
 
 export interface AssignMechanicRequest {

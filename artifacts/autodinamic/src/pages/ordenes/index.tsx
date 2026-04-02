@@ -33,7 +33,7 @@ export default function Ordenes() {
 
   function handleCreate() {
     if (!quoteId) { toast({ title: "Seleccione una cotización", variant: "destructive" }); return; }
-    createOrder.mutate({ data: { quoteId: parseInt(quoteId), createdById: 0 } }, {
+    createOrder.mutate({ data: { quoteId: parseInt(quoteId) } }, {
       onSuccess: (order) => {
         qc.invalidateQueries({ queryKey: getListWorkOrdersQueryKey() });
         qc.invalidateQueries({ queryKey: getListQuotesQueryKey({ status: "Borrador" }) });

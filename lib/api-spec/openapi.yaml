@@ -1631,13 +1631,11 @@ components:
         notes:
           type: string
           nullable: true
-        createdById:
-          type: integer
         items:
           type: array
           items:
             $ref: "#/components/schemas/AddQuoteItemRequest"
-      required: [customerId, vehicleModelId, createdById]
+      required: [customerId, vehicleModelId]
 
     UpdateQuoteRequest:
       type: object
@@ -1841,16 +1839,11 @@ components:
       properties:
         quoteId:
           type: integer
-        createdById:
-          type: integer
-      required: [quoteId, createdById]
+      required: [quoteId]
 
     CloseWorkOrderRequest:
       type: object
-      properties:
-        closedById:
-          type: integer
-      required: [closedById]
+      properties: {}
 
     AssignMechanicRequest:
       type: object

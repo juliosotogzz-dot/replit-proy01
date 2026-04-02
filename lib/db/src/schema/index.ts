@@ -350,6 +350,32 @@ export const selectWorkOrderItemSchema = createSelectSchema(workOrderItems);
 export type InsertWorkOrderItem = z.infer<typeof insertWorkOrderItemSchema>;
 export type WorkOrderItem = typeof workOrderItems.$inferSelect;
 
+// ─── Work Order Services Completed (completion audit log) ─────────────────────
+
+export const workOrderServicesCompleted = pgTable(
+  "work_order_services_completed",
+  {
+    id: serial("id").primaryKey(),
+    workOrderItemId: integer("work_order_item_id")
+      .notNull()
+      .references(() => workOrderItems.id, { onDelete: "cascade" }),
+    completedById: integer("completed_by_id")
+      .notNull()
+      .references(() => employees.id),
+    completedAt: timestamp("completed_at").notNull().defaultNow(),
+    notes: text("notes"),
+  }
+);
+
+export const insertWorkOrderServiceCompletedSchema = createInsertSchema(
+  workOrderServicesCompleted
+).omit({ id: true, completedAt: true });
+export type InsertWorkOrderServiceCompleted = z.infer<
+  typeof insertWorkOrderServiceCompletedSchema
+>;
+export type WorkOrderServiceCompleted =
+  typeof workOrderServicesCompleted.$inferSelect;
+
 // ─── Work Order Item Mechanics ──────────────────────────────────────────────────
 
 export const workOrderItemMechanics = pgTable(

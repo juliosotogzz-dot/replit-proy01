@@ -39,7 +39,7 @@ router.put(
   "/services/:id",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const parsed = insertServicesMasterSchema.partial().safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
@@ -59,7 +59,7 @@ router.delete(
   "/services/:id",
   requiresRole("Administrador"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     await db.update(servicesMaster).set({ isActive: false, updatedAt: new Date() }).where(eq(servicesMaster.id, id));
     res.json({ message: "Servicio desactivado" });
   }
@@ -97,11 +97,6 @@ async function getFullServiceDetail(id: number) {
 router.get("/service-details", async (req, res) => {
   const { serviceId, modelId, categoryId } = req.query;
 
-  const conditions = [];
-  if (serviceId) conditions.push(eq(serviceDetails.serviceId, parseInt(serviceId as string)));
-  if (modelId) conditions.push(eq(serviceDetails.modelId, parseInt(modelId as string)));
-  if (categoryId) conditions.push(eq(serviceDetails.categoryId, parseInt(categoryId as string)));
-
   const rows = await db
     .select({
       id: serviceDetails.id,
@@ -124,7 +119,13 @@ router.get("/service-details", async (req, res) => {
     .leftJoin(vehicleModels, eq(serviceDetails.modelId, vehicleModels.id))
     .leftJoin(vehicleCategories, eq(serviceDetails.categoryId, vehicleCategories.id))
     .leftJoin(vehicleBrands, eq(vehicleModels.brandId, vehicleBrands.id))
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .where(
+      and(
+        serviceId ? eq(serviceDetails.serviceId, parseInt(String(serviceId))) : undefined,
+        modelId ? eq(serviceDetails.modelId, parseInt(String(modelId))) : undefined,
+        categoryId ? eq(serviceDetails.categoryId, parseInt(String(categoryId))) : undefined
+      )
+    )
     .orderBy(servicesMaster.name);
 
   res.json(rows);
@@ -150,7 +151,7 @@ router.put(
   "/service-details/:id",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const parsed = insertServiceDetailSchema.partial().safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
@@ -169,7 +170,7 @@ router.delete(
   "/service-details/:id",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     await db.update(serviceDetails).set({ isActive: false, updatedAt: new Date() }).where(eq(serviceDetails.id, id));
     res.json({ message: "Detalle desactivado" });
   }

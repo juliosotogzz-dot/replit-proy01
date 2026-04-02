@@ -8,21 +8,16 @@ const router: IRouter = Router();
 router.get("/employees", async (req, res) => {
   const { classification, isActive } = req.query;
 
-  let query = db.select().from(employees).$dynamic();
-
-  const conditions = [];
-  if (classification) {
-    conditions.push(eq(employees.classification, classification as string));
-  }
-  if (isActive !== undefined) {
-    conditions.push(eq(employees.isActive, isActive === "true"));
-  }
-
-  if (conditions.length > 0) {
-    query = query.where(and(...conditions));
-  }
-
-  const result = await query.orderBy(employees.firstName);
+  const result = await db
+    .select()
+    .from(employees)
+    .where(
+      and(
+        classification ? eq(employees.classification, String(classification) as "Recepcionista" | "Supervisor" | "Mecánico" | "Administrador") : undefined,
+        isActive !== undefined ? eq(employees.isActive, isActive === "true") : undefined
+      )
+    )
+    .orderBy(employees.firstName);
   res.json(result);
 });
 
@@ -42,7 +37,7 @@ router.post(
 );
 
 router.get("/employees/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string);
   const [employee] = await db
     .select()
     .from(employees)
@@ -61,7 +56,7 @@ router.put(
   "/employees/:id",
   requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const parsed = insertEmployeeSchema.partial().safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
@@ -87,7 +82,7 @@ router.delete(
   "/employees/:id",
   requiresRole("Administrador"),
   async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
 
     await db
       .update(employees)
