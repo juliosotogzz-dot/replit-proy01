@@ -22,6 +22,7 @@ import type {
   AuthEmployee,
   CloseWorkOrderRequest,
   CreateCustomerRequest,
+  CreateEmployeeClassificationRequest,
   CreateEmployeeRequest,
   CreateQuoteRequest,
   CreateServiceDetailRequest,
@@ -33,6 +34,7 @@ import type {
   Customer,
   DashboardSummary,
   Employee,
+  EmployeeClassification,
   ErrorResponse,
   HealthStatus,
   ListCustomersParams,
@@ -814,6 +816,351 @@ export const useDeleteEmployee = <
   TContext
 > => {
   return useMutation(getDeleteEmployeeMutationOptions(options));
+};
+
+/**
+ * @summary List employee classifications catalog
+ */
+export const getListEmployeeClassificationsUrl = () => {
+  return `/api/employee-classifications`;
+};
+
+export const listEmployeeClassifications = async (
+  options?: RequestInit,
+): Promise<EmployeeClassification[]> => {
+  return customFetch<EmployeeClassification[]>(
+    getListEmployeeClassificationsUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListEmployeeClassificationsQueryKey = () => {
+  return [`/api/employee-classifications`] as const;
+};
+
+export const getListEmployeeClassificationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listEmployeeClassifications>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listEmployeeClassifications>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListEmployeeClassificationsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listEmployeeClassifications>>
+  > = ({ signal }) =>
+    listEmployeeClassifications({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listEmployeeClassifications>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListEmployeeClassificationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listEmployeeClassifications>>
+>;
+export type ListEmployeeClassificationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List employee classifications catalog
+ */
+
+export function useListEmployeeClassifications<
+  TData = Awaited<ReturnType<typeof listEmployeeClassifications>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listEmployeeClassifications>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListEmployeeClassificationsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create employee classification
+ */
+export const getCreateEmployeeClassificationUrl = () => {
+  return `/api/employee-classifications`;
+};
+
+export const createEmployeeClassification = async (
+  createEmployeeClassificationRequest: CreateEmployeeClassificationRequest,
+  options?: RequestInit,
+): Promise<EmployeeClassification> => {
+  return customFetch<EmployeeClassification>(
+    getCreateEmployeeClassificationUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createEmployeeClassificationRequest),
+    },
+  );
+};
+
+export const getCreateEmployeeClassificationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createEmployeeClassification>>,
+    TError,
+    { data: BodyType<CreateEmployeeClassificationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createEmployeeClassification>>,
+  TError,
+  { data: BodyType<CreateEmployeeClassificationRequest> },
+  TContext
+> => {
+  const mutationKey = ["createEmployeeClassification"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createEmployeeClassification>>,
+    { data: BodyType<CreateEmployeeClassificationRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createEmployeeClassification(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateEmployeeClassificationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createEmployeeClassification>>
+>;
+export type CreateEmployeeClassificationMutationBody =
+  BodyType<CreateEmployeeClassificationRequest>;
+export type CreateEmployeeClassificationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create employee classification
+ */
+export const useCreateEmployeeClassification = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createEmployeeClassification>>,
+    TError,
+    { data: BodyType<CreateEmployeeClassificationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createEmployeeClassification>>,
+  TError,
+  { data: BodyType<CreateEmployeeClassificationRequest> },
+  TContext
+> => {
+  return useMutation(getCreateEmployeeClassificationMutationOptions(options));
+};
+
+/**
+ * @summary Update employee classification
+ */
+export const getUpdateEmployeeClassificationUrl = (id: number) => {
+  return `/api/employee-classifications/${id}`;
+};
+
+export const updateEmployeeClassification = async (
+  id: number,
+  createEmployeeClassificationRequest: CreateEmployeeClassificationRequest,
+  options?: RequestInit,
+): Promise<EmployeeClassification> => {
+  return customFetch<EmployeeClassification>(
+    getUpdateEmployeeClassificationUrl(id),
+    {
+      ...options,
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createEmployeeClassificationRequest),
+    },
+  );
+};
+
+export const getUpdateEmployeeClassificationMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateEmployeeClassification>>,
+    TError,
+    { id: number; data: BodyType<CreateEmployeeClassificationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateEmployeeClassification>>,
+  TError,
+  { id: number; data: BodyType<CreateEmployeeClassificationRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateEmployeeClassification"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateEmployeeClassification>>,
+    { id: number; data: BodyType<CreateEmployeeClassificationRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateEmployeeClassification(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateEmployeeClassificationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateEmployeeClassification>>
+>;
+export type UpdateEmployeeClassificationMutationBody =
+  BodyType<CreateEmployeeClassificationRequest>;
+export type UpdateEmployeeClassificationMutationError = ErrorType<void>;
+
+/**
+ * @summary Update employee classification
+ */
+export const useUpdateEmployeeClassification = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateEmployeeClassification>>,
+    TError,
+    { id: number; data: BodyType<CreateEmployeeClassificationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateEmployeeClassification>>,
+  TError,
+  { id: number; data: BodyType<CreateEmployeeClassificationRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateEmployeeClassificationMutationOptions(options));
+};
+
+/**
+ * @summary Delete employee classification
+ */
+export const getDeleteEmployeeClassificationUrl = (id: number) => {
+  return `/api/employee-classifications/${id}`;
+};
+
+export const deleteEmployeeClassification = async (
+  id: number,
+  options?: RequestInit,
+): Promise<MessageResponse> => {
+  return customFetch<MessageResponse>(getDeleteEmployeeClassificationUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteEmployeeClassificationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteEmployeeClassification>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteEmployeeClassification>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteEmployeeClassification"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteEmployeeClassification>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteEmployeeClassification(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteEmployeeClassificationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteEmployeeClassification>>
+>;
+
+export type DeleteEmployeeClassificationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete employee classification
+ */
+export const useDeleteEmployeeClassification = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteEmployeeClassification>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteEmployeeClassification>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteEmployeeClassificationMutationOptions(options));
 };
 
 /**

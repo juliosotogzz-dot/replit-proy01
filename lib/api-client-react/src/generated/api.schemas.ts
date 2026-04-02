@@ -82,6 +82,18 @@ export interface UpdateEmployeeRequest {
   isActive?: boolean;
 }
 
+export interface EmployeeClassification {
+  id: number;
+  name: string;
+  description?: string | null;
+  createdAt: string;
+}
+
+export interface CreateEmployeeClassificationRequest {
+  name: string;
+  description?: string | null;
+}
+
 export interface Customer {
   id: number;
   firstName: string;

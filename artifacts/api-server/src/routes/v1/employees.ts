@@ -1,5 +1,11 @@
 import { Router, type IRouter } from "express";
-import { db, employees, insertEmployeeSchema, employeeClassifications } from "@workspace/db";
+import {
+  db,
+  employees,
+  employeeClassifications,
+  insertEmployeeSchema,
+  insertEmployeeClassificationSchema,
+} from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { requiresRole } from "../../middleware/auth";
 
@@ -23,7 +29,7 @@ router.get("/employees", async (req, res) => {
 
 router.post(
   "/employees",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const parsed = insertEmployeeSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -54,7 +60,7 @@ router.get("/employees/:id", async (req, res) => {
 
 router.put(
   "/employees/:id",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const id = parseInt(req.params.id as string);
     const parsed = insertEmployeeSchema.partial().safeParse(req.body);
@@ -80,7 +86,7 @@ router.put(
 
 router.delete(
   "/employees/:id",
-  requiresRole("Administrador"),
+  requiresRole("Administrador", "Supervisor"),
   async (req, res) => {
     const id = parseInt(req.params.id as string);
 
@@ -93,9 +99,60 @@ router.delete(
   }
 );
 
+// ─── Employee Classifications (catalog) ────────────────────────────────────────
+
 router.get("/employee-classifications", async (_req, res) => {
   const rows = await db.select().from(employeeClassifications).orderBy(employeeClassifications.name);
   res.json(rows);
 });
+
+router.post(
+  "/employee-classifications",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const parsed = insertEmployeeClassificationSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
+      return;
+    }
+    const [row] = await db.insert(employeeClassifications).values(parsed.data).returning();
+    res.status(201).json(row);
+  }
+);
+
+router.put(
+  "/employee-classifications/:id",
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
+  async (req, res) => {
+    const id = parseInt(req.params.id as string);
+    const parsed = insertEmployeeClassificationSchema.partial().safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
+      return;
+    }
+
+    const [row] = await db
+      .update(employeeClassifications)
+      .set(parsed.data)
+      .where(eq(employeeClassifications.id, id))
+      .returning();
+
+    if (!row) {
+      res.status(404).json({ error: "Clasificación no encontrada" });
+      return;
+    }
+    res.json(row);
+  }
+);
+
+router.delete(
+  "/employee-classifications/:id",
+  requiresRole("Administrador", "Supervisor"),
+  async (req, res) => {
+    const id = parseInt(req.params.id as string);
+    await db.delete(employeeClassifications).where(eq(employeeClassifications.id, id));
+    res.json({ message: "Clasificación eliminada" });
+  }
+);
 
 export default router;

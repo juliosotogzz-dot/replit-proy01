@@ -31,6 +31,7 @@ const navItems = [
   { title: "Clientes", href: "/catalogo/clientes", icon: Users },
   { title: "Vehículos", href: "/catalogo/vehiculos", icon: Car },
   { title: "Empleados", href: "/catalogo/empleados", icon: Settings },
+  { title: "Clasificaciones", href: "/catalogo/clasificaciones-empleados", icon: Settings },
   { title: "Servicios", href: "/catalogo/servicios", icon: Settings },
 ];
 

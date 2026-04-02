@@ -152,6 +152,57 @@ export const DeleteEmployeeResponse = zod.object({
 });
 
 /**
+ * @summary List employee classifications catalog
+ */
+export const ListEmployeeClassificationsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListEmployeeClassificationsResponse = zod.array(
+  ListEmployeeClassificationsResponseItem,
+);
+
+/**
+ * @summary Create employee classification
+ */
+export const CreateEmployeeClassificationBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+});
+
+/**
+ * @summary Update employee classification
+ */
+export const UpdateEmployeeClassificationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateEmployeeClassificationBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+});
+
+export const UpdateEmployeeClassificationResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete employee classification
+ */
+export const DeleteEmployeeClassificationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeleteEmployeeClassificationResponse = zod.object({
+  message: zod.string(),
+});
+
+/**
  * @summary List all customers
  */
 export const ListCustomersQueryParams = zod.object({

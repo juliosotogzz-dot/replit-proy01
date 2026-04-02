@@ -12,6 +12,7 @@ import Empleados from "@/pages/catalogo/empleados";
 import Clientes from "@/pages/catalogo/clientes";
 import Vehiculos from "@/pages/catalogo/vehiculos";
 import Servicios from "@/pages/catalogo/servicios";
+import ClasificacionesEmpleados from "@/pages/catalogo/clasificaciones-empleados";
 import Cotizaciones from "@/pages/cotizaciones/index";
 import CotizacionDetail from "@/pages/cotizaciones/detail";
 import Ordenes from "@/pages/ordenes/index";
@@ -57,6 +58,12 @@ function Router() {
       <Route path="/catalogo/servicios">
         <ProtectedRoute>
           <Servicios />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/catalogo/clasificaciones-empleados">
+        <ProtectedRoute>
+          <ClasificacionesEmpleados />
         </ProtectedRoute>
       </Route>
 

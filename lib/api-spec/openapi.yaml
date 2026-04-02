@@ -214,6 +214,83 @@ paths:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
 
+  # ─── Employee Classifications ─────────────────────────────────────────────────
+  /employee-classifications:
+    get:
+      operationId: listEmployeeClassifications
+      tags: [employees]
+      summary: List employee classifications catalog
+      responses:
+        "200":
+          description: List of employee classifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmployeeClassification"
+    post:
+      operationId: createEmployeeClassification
+      tags: [employees]
+      summary: Create employee classification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmployeeClassificationRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeClassification"
+
+  /employee-classifications/{id}:
+    put:
+      operationId: updateEmployeeClassification
+      tags: [employees]
+      summary: Update employee classification
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmployeeClassificationRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeClassification"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteEmployeeClassification
+      tags: [employees]
+      summary: Delete employee classification
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
   # ─── Customers ───────────────────────────────────────────────────────────────
   /customers:
     get:
@@ -1197,6 +1274,31 @@ components:
           nullable: true
         isActive:
           type: boolean
+
+    EmployeeClassification:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, createdAt]
+
+    CreateEmployeeClassificationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+      required: [name]
 
     Customer:
       type: object

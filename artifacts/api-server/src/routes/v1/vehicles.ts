@@ -22,7 +22,7 @@ router.get("/vehicle-brands", async (_req, res) => {
 
 router.post(
   "/vehicle-brands",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const parsed = insertVehicleBrandSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -36,7 +36,7 @@ router.post(
 
 router.put(
   "/vehicle-brands/:id",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const id = parseInt(req.params.id as string);
     const parsed = insertVehicleBrandSchema.partial().safeParse(req.body);
@@ -69,7 +69,7 @@ router.get("/vehicle-categories", async (_req, res) => {
 
 router.post(
   "/vehicle-categories",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const parsed = insertVehicleCategorySchema.safeParse(req.body);
     if (!parsed.success) {
@@ -83,7 +83,7 @@ router.post(
 
 router.put(
   "/vehicle-categories/:id",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const id = parseInt(req.params.id as string);
     const parsed = insertVehicleCategorySchema.partial().safeParse(req.body);
@@ -140,7 +140,7 @@ router.get("/vehicle-models", async (req, res) => {
 
 router.post(
   "/vehicle-models",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const parsed = insertVehicleModelSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -173,7 +173,7 @@ router.post(
 
 router.put(
   "/vehicle-models/:id",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const id = parseInt(req.params.id as string);
     const parsed = insertVehicleModelSchema.partial().safeParse(req.body);

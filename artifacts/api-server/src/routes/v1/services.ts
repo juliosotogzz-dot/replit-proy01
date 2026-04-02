@@ -23,7 +23,7 @@ router.get("/services", async (_req, res) => {
 
 router.post(
   "/services",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const parsed = insertServicesMasterSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -37,7 +37,7 @@ router.post(
 
 router.put(
   "/services/:id",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const id = parseInt(req.params.id as string);
     const parsed = insertServicesMasterSchema.partial().safeParse(req.body);
@@ -133,7 +133,7 @@ router.get("/service-details", async (req, res) => {
 
 router.post(
   "/service-details",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const parsed = insertServiceDetailSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -149,7 +149,7 @@ router.post(
 
 router.put(
   "/service-details/:id",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const id = parseInt(req.params.id as string);
     const parsed = insertServiceDetailSchema.partial().safeParse(req.body);
@@ -168,7 +168,7 @@ router.put(
 
 router.delete(
   "/service-details/:id",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const id = parseInt(req.params.id as string);
     await db.update(serviceDetails).set({ isActive: false, updatedAt: new Date() }).where(eq(serviceDetails.id, id));
