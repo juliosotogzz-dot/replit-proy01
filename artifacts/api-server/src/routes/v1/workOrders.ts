@@ -165,6 +165,17 @@ router.post(
     const [quote] = await db.select().from(quotes).where(eq(quotes.id, quoteId)).limit(1);
     if (!quote) { res.status(404).json({ error: "Cotización no encontrada" }); return; }
 
+    if (quote.status !== "Aprobada") {
+      res.status(400).json({ error: "Solo se puede crear una orden de trabajo a partir de una cotización aprobada" });
+      return;
+    }
+
+    const [existingOrder] = await db.select({ id: workOrders.id }).from(workOrders).where(eq(workOrders.quoteId, quoteId)).limit(1);
+    if (existingOrder) {
+      res.status(409).json({ error: "Ya existe una orden de trabajo para esta cotización" });
+      return;
+    }
+
     const [wo] = await db
       .insert(workOrders)
       .values({
@@ -192,8 +203,6 @@ router.post(
         subtotal: item.subtotal,
       });
     }
-
-    await db.update(quotes).set({ status: "Aprobada", updatedAt: new Date() }).where(eq(quotes.id, quoteId));
 
     const detail = await getWorkOrderDetail(wo.id);
     res.status(201).json(detail);
@@ -293,6 +302,13 @@ router.post(
   async (req, res) => {
     const orderId = parseInt(req.params.id as string);
     const itemId = parseInt(req.params.itemId as string);
+
+    const [parentOrder] = await db.select({ id: workOrders.id, status: workOrders.status }).from(workOrders).where(eq(workOrders.id, orderId)).limit(1);
+    if (!parentOrder) { res.status(404).json({ error: "Orden no encontrada" }); return; }
+    if (parentOrder.status === "Cerrada") {
+      res.status(400).json({ error: "No se puede completar un servicio en una orden ya cerrada" });
+      return;
+    }
 
     const existingItem = await db.select({ id: workOrderItems.id }).from(workOrderItems)
       .where(and(eq(workOrderItems.id, itemId), eq(workOrderItems.workOrderId, orderId)))

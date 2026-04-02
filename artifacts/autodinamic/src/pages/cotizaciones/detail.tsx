@@ -5,6 +5,7 @@ import {
   useAddQuoteItem, useDeleteQuoteItem,
   useListServices, useListServiceDetails,
   useCreateWorkOrder,
+  useUpdateQuote,
   ApiError,
 } from "@workspace/api-client-react";
 import type { QuoteItem } from "@workspace/api-client-react";
@@ -18,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2, ClipboardList } from "lucide-react";
+import { Plus, Trash2, ClipboardList, CheckCircle } from "lucide-react";
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -44,10 +45,12 @@ export default function CotizacionDetail() {
   const addItem = useAddQuoteItem();
   const removeItem = useDeleteQuoteItem();
   const createOrder = useCreateWorkOrder();
+  const updateQuote = useUpdateQuote();
 
   const [addOpen, setAddOpen] = useState(false);
   const [itemForm, setItemForm] = useState({ serviceId: "", serviceDetailId: "", description: "", unitPrice: "", quantity: "1" });
   const [orderDialog, setOrderDialog] = useState(false);
+  const [approveDialog, setApproveDialog] = useState(false);
 
   function invalidate() {
     qc.invalidateQueries({ queryKey: getGetQuoteQueryKey(quoteId) });
@@ -103,6 +106,17 @@ export default function CotizacionDetail() {
     });
   }
 
+  function handleApproveQuote() {
+    updateQuote.mutate({ id: quoteId, data: { status: "Aprobada" } }, {
+      onSuccess: () => {
+        invalidate();
+        setApproveDialog(false);
+        toast({ title: "Cotización aprobada", description: "Ahora puede crear una orden de trabajo." });
+      },
+      onError: (e: ApiError<{ error: string }>) => toast({ title: (e.data?.error) ?? "Error al aprobar cotización", variant: "destructive" }),
+    });
+  }
+
   function handleCreateOrder() {
     createOrder.mutate({ data: { quoteId } }, {
       onSuccess: (order) => {
@@ -121,6 +135,7 @@ export default function CotizacionDetail() {
   }
 
   const isDraft = quote.status === "Borrador";
+  const isApproved = quote.status === "Aprobada";
 
   return (
     <div className="space-y-6 p-6 md:p-8 max-w-5xl mx-auto">
@@ -134,7 +149,12 @@ export default function CotizacionDetail() {
         <div className="flex items-center gap-3">
           <Badge className={getStatusColor(quote.status)} variant="outline">{quote.status}</Badge>
           {isDraft && quote.items.length > 0 && (
-            <Button onClick={() => setOrderDialog(true)} className="gap-2">
+            <Button onClick={() => setApproveDialog(true)} variant="outline" className="gap-2 border-green-500 text-green-600 hover:bg-green-50">
+              <CheckCircle className="h-4 w-4" /> Aprobar Cotización
+            </Button>
+          )}
+          {isApproved && (
+            <Button onClick={() => setOrderDialog(true)} className="gap-2 bg-orange-500 hover:bg-orange-600 text-white">
               <ClipboardList className="h-4 w-4" /> Crear Orden de Trabajo
             </Button>
           )}
@@ -264,10 +284,30 @@ export default function CotizacionDetail() {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={approveDialog} onOpenChange={setApproveDialog}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Aprobar Cotización</DialogTitle></DialogHeader>
+          <p>¿Desea aprobar la cotización <strong>{quote.quoteNumber}</strong>?</p>
+          <p className="text-sm text-muted-foreground mt-1">Una vez aprobada, no podrá agregar ni eliminar servicios, pero podrá generar una orden de trabajo.</p>
+          <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+            <li>Cliente: <strong>{quote.customerName}</strong></li>
+            <li>Vehículo: <strong>{quote.vehicleModelName}</strong></li>
+            <li>Servicios: <strong>{quote.items.length}</strong></li>
+            <li>Total: <strong>${quote.totalAmount}</strong></li>
+          </ul>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setApproveDialog(false)}>Cancelar</Button>
+            <Button onClick={handleApproveQuote} disabled={updateQuote.isPending} className="bg-green-600 hover:bg-green-700 text-white">
+              {updateQuote.isPending ? "Aprobando..." : "Aprobar Cotización"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={orderDialog} onOpenChange={setOrderDialog}>
         <DialogContent>
           <DialogHeader><DialogTitle>Crear Orden de Trabajo</DialogTitle></DialogHeader>
-          <p>Se creará una orden de trabajo basada en la cotización <strong>{quote.quoteNumber}</strong>. La cotización pasará al estado <strong>Aprobada</strong> automáticamente.</p>
+          <p>Se creará una orden de trabajo basada en la cotización aprobada <strong>{quote.quoteNumber}</strong>.</p>
           <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
             <li>Cliente: <strong>{quote.customerName}</strong></li>
             <li>Vehículo: <strong>{quote.vehicleModelName}</strong></li>
@@ -276,7 +316,9 @@ export default function CotizacionDetail() {
           </ul>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOrderDialog(false)}>Cancelar</Button>
-            <Button onClick={handleCreateOrder} disabled={createOrder.isPending}>Confirmar y Crear Orden</Button>
+            <Button onClick={handleCreateOrder} disabled={createOrder.isPending} className="bg-orange-500 hover:bg-orange-600 text-white">
+              {createOrder.isPending ? "Creando..." : "Confirmar y Crear Orden"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
