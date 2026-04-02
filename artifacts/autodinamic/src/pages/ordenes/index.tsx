@@ -22,7 +22,7 @@ const getStatusColor = (status: string) => {
 
 export default function Ordenes() {
   const { data: orders, isLoading } = useListWorkOrders({});
-  const { data: quotes } = useListQuotes({ status: "Borrador" });
+  const { data: quotes } = useListQuotes({ status: "Aprobada" });
   const qc = useQueryClient();
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -36,7 +36,7 @@ export default function Ordenes() {
     createOrder.mutate({ data: { quoteId: parseInt(quoteId) } }, {
       onSuccess: (order) => {
         qc.invalidateQueries({ queryKey: getListWorkOrdersQueryKey() });
-        qc.invalidateQueries({ queryKey: getListQuotesQueryKey({ status: "Borrador" }) });
+        qc.invalidateQueries({ queryKey: getListQuotesQueryKey({ status: "Aprobada" }) });
         setOpen(false);
         setQuoteId("");
         toast({ title: "Orden creada", description: `Se creó ${order.orderNumber}` });
@@ -119,15 +119,15 @@ export default function Ordenes() {
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <p className="text-sm text-muted-foreground">
-              Se creará la orden a partir de una cotización en estado <strong>Borrador</strong>. La cotización pasará automáticamente al estado <strong>Aprobada</strong>.
+              Seleccione una cotización <strong>aprobada</strong> para generar la orden de trabajo correspondiente.
             </p>
             <div className="grid gap-2">
-              <Label>Cotización *</Label>
+              <Label>Cotización Aprobada *</Label>
               <Select value={quoteId} onValueChange={setQuoteId}>
-                <SelectTrigger><SelectValue placeholder="Seleccionar cotización" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Seleccionar cotización aprobada" /></SelectTrigger>
                 <SelectContent>
                   {quotes?.length === 0 && (
-                    <SelectItem value="_none" disabled>No hay cotizaciones disponibles</SelectItem>
+                    <SelectItem value="_none" disabled>No hay cotizaciones aprobadas disponibles</SelectItem>
                   )}
                   {quotes?.map((q) => (
                     <SelectItem key={q.id} value={String(q.id)}>

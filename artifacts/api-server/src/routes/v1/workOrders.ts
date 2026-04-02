@@ -261,8 +261,12 @@ router.post(
       .limit(1);
     if (!existingItem[0]) { res.status(404).json({ error: "Item no encontrado en esta orden" }); return; }
 
-    const mech = await db.select().from(employees).where(eq(employees.id, mechanicId)).limit(1);
-    if (!mech[0]) { res.status(404).json({ error: "Mecánico no encontrado" }); return; }
+    const mech = await db.select({ id: employees.id, classification: employees.classification }).from(employees).where(eq(employees.id, mechanicId)).limit(1);
+    if (!mech[0]) { res.status(404).json({ error: "Empleado no encontrado" }); return; }
+    if (mech[0].classification !== "Mecánico") {
+      res.status(400).json({ error: "Solo se pueden asignar empleados con clasificación Mecánico" });
+      return;
+    }
 
     await db.insert(workOrderItemMechanics).values({ workOrderItemId: itemId, mechanicId }).onConflictDoNothing();
 
