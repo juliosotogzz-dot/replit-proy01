@@ -19,7 +19,7 @@ router.get("/employees", async (req, res) => {
     .from(employees)
     .where(
       and(
-        classification ? eq(employees.classification, String(classification) as "Recepcionista" | "Supervisor" | "Mecánico" | "Chofer" | "Administrador") : undefined,
+        classification ? eq(employees.classification, String(classification)) : undefined,
         isActive !== undefined ? eq(employees.isActive, isActive === "true") : undefined
       )
     )

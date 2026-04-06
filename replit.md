@@ -40,7 +40,7 @@ Automotive workshop management system for auto shop staff (receptionists, superv
 - Session secret: `SESSION_SECRET` env var (fallback: hardcoded dev string)
 
 ### Database Schema (lib/db/src/schema/index.ts)
-- **employees** — staff with classification enum (Recepcionista, Supervisor, Mecánico, Administrador)
+- **employees** — staff with classification as varchar(100), driven by employee_classifications catalog (open-ended, no fixed enum)
 - **customers** — customer records
 - **vehicle_brands / vehicle_categories / vehicle_models** — vehicle catalog
 - **services_master** — service types catalog

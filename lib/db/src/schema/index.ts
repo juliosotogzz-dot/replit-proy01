@@ -63,7 +63,7 @@ export const employees = pgTable("employees", {
   employeeNumber: varchar("employee_number", { length: 50 }).notNull().unique(),
   firstName: varchar("first_name", { length: 100 }).notNull(),
   lastName: varchar("last_name", { length: 100 }).notNull(),
-  classification: employeeClassificationEnum("classification").notNull(),
+  classification: varchar("classification", { length: 100 }).notNull(),
   email: varchar("email", { length: 150 }),
   phone: varchar("phone", { length: 30 }),
   isActive: boolean("is_active").notNull().default(true),
