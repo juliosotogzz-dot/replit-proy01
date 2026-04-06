@@ -29,7 +29,7 @@ export default function Empleados() {
     queryFn: async () => {
       const res = await fetch("/api/employee-classifications", { credentials: "include" });
       if (!res.ok) throw new Error("No se pudieron cargar las clasificaciones");
-      return res.json() as Promise<Array<{ id: number; name: string }>>;
+      return (await res.json()) as Array<{ id: number; name: string }>;
     },
   });
   const qc = useQueryClient();
@@ -105,8 +105,8 @@ export default function Empleados() {
   function handleDelete() {
     if (!selected) return;
     remove.mutate({ id: selected.id }, {
-      onSuccess: () => { invalidate(); closeDialog(); toast({ title: "Empleado desactivado" }); },
-      onError: () => toast({ title: "Error al desactivar", variant: "destructive" }),
+      onSuccess: () => { invalidate(); closeDialog(); toast({ title: selected.isActive ? "Empleado desactivado" : "Empleado eliminado definitivamente" }); },
+      onError: () => toast({ title: "Error al eliminar/desactivar", variant: "destructive" }),
     });
   }
 
@@ -227,12 +227,18 @@ export default function Empleados() {
       <Dialog open={mode === "delete"} onOpenChange={(open) => !open && closeDialog()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Desactivar Empleado</DialogTitle>
+            <DialogTitle>{selected?.isActive ? "Desactivar Empleado" : "Eliminar Empleado del Sistema"}</DialogTitle>
           </DialogHeader>
-          <p>¿Está seguro que desea desactivar a <strong>{selected?.firstName} {selected?.lastName}</strong>? El registro se mantendrá en el sistema pero no podrá iniciar sesión.</p>
+          <p>
+            {selected?.isActive
+              ? <>¿Está seguro que desea desactivar a <strong>{selected?.firstName} {selected?.lastName}</strong>? El registro permanecerá en el sistema como inactivo.</>
+              : <>¿Está seguro que desea eliminar definitivamente a <strong>{selected?.firstName} {selected?.lastName}</strong>? Esta acción no se puede deshacer.</>}
+          </p>
           <DialogFooter>
             <Button variant="outline" onClick={closeDialog}>Cancelar</Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={remove.isPending}>Desactivar</Button>
+            <Button variant="destructive" onClick={handleDelete} disabled={remove.isPending}>
+              {selected?.isActive ? "Desactivar" : "Eliminar definitivamente"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
