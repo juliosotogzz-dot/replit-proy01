@@ -109,7 +109,10 @@ router.delete(
       return;
     }
 
-    await db.delete(employees).where(eq(employees.id, id));
+    await db
+      .update(employees)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(employees.id, id));
     res.json({ message: "Empleado eliminado definitivamente" });
   }
 );
