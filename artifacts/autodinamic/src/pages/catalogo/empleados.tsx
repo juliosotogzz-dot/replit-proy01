@@ -23,7 +23,7 @@ import { useQueryClient } from "@tanstack/react-query";
 type Mode = "create" | "edit" | "delete" | null;
 
 export default function Empleados() {
-  const { data: employees, isLoading } = useListEmployees();
+  const { data: employees, isLoading } = useListEmployees({ isActive: true });
   const { data: classifications } = useQuery({
     queryKey: ["employee-classifications"],
     queryFn: async () => {
