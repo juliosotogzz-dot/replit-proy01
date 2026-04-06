@@ -86,7 +86,7 @@ router.put(
 
 router.delete(
   "/employees/:id",
-  requiresRole("Administrador", "Supervisor"),
+  requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const id = parseInt(req.params.id as string);
 
