@@ -19,6 +19,7 @@ export const employeeClassificationEnum = pgEnum("employee_classification", [
   "Recepcionista",
   "Supervisor",
   "Mecánico",
+  "Chofer",
   "Administrador",
 ]);
 
