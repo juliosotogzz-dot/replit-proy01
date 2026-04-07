@@ -90,7 +90,7 @@ router.delete(
   async (req, res) => {
     const id = parseInt(req.params.id as string);
     const [employee] = await db
-      .select({ id: employees.id, isActive: employees.isActive })
+      .select({ id: employees.id, isActive: employees.isActive, employeeNumber: employees.employeeNumber })
       .from(employees)
       .where(eq(employees.id, id))
       .limit(1);
@@ -109,10 +109,7 @@ router.delete(
       return;
     }
 
-    await db
-      .update(employees)
-      .set({ isActive: false, updatedAt: new Date() })
-      .where(eq(employees.id, id));
+    await db.delete(employees).where(eq(employees.id, id));
     res.json({ message: "Empleado eliminado definitivamente" });
   }
 );
