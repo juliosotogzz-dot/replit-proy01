@@ -106,7 +106,10 @@ export default function Empleados() {
     if (!selected) return;
     remove.mutate({ id: selected.id }, {
       onSuccess: () => { invalidate(); closeDialog(); toast({ title: selected.isActive ? "Empleado desactivado" : "Empleado eliminado definitivamente" }); },
-      onError: () => toast({ title: "Error al eliminar/desactivar", variant: "destructive" }),
+      onError: (err: unknown) => {
+        const message = err instanceof Error ? err.message : "No se pudo completar la operación";
+        toast({ title: "Error al eliminar/desactivar", description: message, variant: "destructive" });
+      },
     });
   }
 
