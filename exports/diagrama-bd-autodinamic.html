@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagrama de Base de Datos — AutoDinamic</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      padding: 32px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: #f97316;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: white;
+      letter-spacing: -1px;
+    }
+
+    .brand-text h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1a1a1a;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      color: #666;
+      margin-top: 2px;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: #888;
+      text-align: right;
+    }
+
+    .print-btn {
+      background: #f97316;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 16px;
+      transition: background 0.15s;
+    }
+    .print-btn:hover { background: #ea6e0c; }
+
+    .diagram-container {
+      background: white;
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      overflow: auto;
+    }
+
+    .diagram-container .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+
+    .legend {
+      margin-top: 24px;
+      background: white;
+      border-radius: 14px;
+      padding: 24px 32px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    }
+
+    .legend h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #f97316;
+      padding-bottom: 8px;
+      display: inline-block;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .legend-item {
+      background: #f9f9f9;
+      border-left: 3px solid #f97316;
+      border-radius: 6px;
+      padding: 8px 12px;
+    }
+
+    .legend-item strong {
+      font-size: 13px;
+      color: #1a1a1a;
+      display: block;
+    }
+
+    .legend-item span {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    @media print {
+      body { background: white; padding: 16px; }
+      .print-btn { display: none; }
+      .diagram-container { box-shadow: none; border: 1px solid #e0e0e0; }
+      .legend { box-shadow: none; border: 1px solid #e0e0e0; }
+      @page {
+        size: A3 landscape;
+        margin: 15mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <div class="brand-icon">AD</div>
+    <div class="brand-text">
+      <h1>AutoDinamic</h1>
+      <p>Diagrama de Base de Datos — Sistema de Gestión de Taller</p>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <div class="meta">
+      Generado: <span id="fecha"></span><br>
+      14 tablas &bull; PostgreSQL
+    </div>
+    <button class="print-btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+  </div>
+</div>
+
+<div class="diagram-container">
+  <div class="mermaid">
+erDiagram
+    employee_classifications {
+        serial id PK
+        varchar name UK
+        text description
+        timestamp created_at
+    }
+
+    employees {
+        serial id PK
+        varchar employee_number UK
+        varchar first_name
+        varchar last_name
+        varchar classification
+        varchar email
+        varchar phone
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    customers {
+        serial id PK
+        varchar first_name
+        varchar last_name
+        varchar email
+        varchar phone
+        text address
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    vehicle_brands {
+        serial id PK
+        varchar name UK
+        boolean is_active
+        timestamp created_at
+    }
+
+    vehicle_categories {
+        serial id PK
+        varchar name UK
+        text description
+        boolean is_active
+        timestamp created_at
+    }
+
+    vehicle_models {
+        serial id PK
+        varchar name
+        integer brand_id FK
+        integer category_id FK
+        integer year
+        boolean is_active
+        timestamp created_at
+    }
+
+    services_master {
+        serial id PK
+        varchar code UK
+        varchar name
+        text description
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    service_details {
+        serial id PK
+        integer service_id FK
+        integer model_id FK
+        integer category_id FK
+        numeric base_price
+        numeric estimated_hours
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    quotes {
+        serial id PK
+        varchar quote_number UK
+        integer customer_id FK
+        integer vehicle_model_id FK
+        varchar vehicle_plate
+        integer vehicle_year
+        varchar vehicle_vin
+        text notes
+        enum status
+        integer created_by_id FK
+        numeric total_amount
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    quote_items {
+        serial id PK
+        integer quote_id FK
+        integer service_id FK
+        integer service_detail_id FK
+        varchar description
+        numeric unit_price
+        integer quantity
+        numeric subtotal
+        timestamp created_at
+    }
+
+    work_orders {
+        serial id PK
+        varchar order_number UK
+        integer quote_id FK
+        integer customer_id FK
+        integer vehicle_model_id FK
+        varchar vehicle_plate
+        integer vehicle_year
+        varchar vehicle_vin
+        enum status
+        text notes
+        numeric total_amount
+        integer created_by_id FK
+        integer closed_by_id FK
+        timestamp closed_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    work_order_items {
+        serial id PK
+        integer work_order_id FK
+        integer service_id FK
+        varchar description
+        numeric unit_price
+        integer quantity
+        numeric subtotal
+        boolean is_completed
+        timestamp completed_at
+        timestamp created_at
+    }
+
+    work_order_services_completed {
+        serial id PK
+        integer work_order_item_id FK
+        integer completed_by_id FK
+        timestamp completed_at
+        text notes
+    }
+
+    work_order_item_mechanics {
+        integer work_order_item_id FK
+        integer mechanic_id FK
+        timestamp assigned_at
+    }
+
+    vehicle_models }o--|| vehicle_brands : "brand_id"
+    vehicle_models }o--|| vehicle_categories : "category_id"
+
+    service_details }o--|| services_master : "service_id"
+    service_details }o--|| vehicle_models : "model_id"
+    service_details }o--|| vehicle_categories : "category_id"
+
+    quotes }o--|| customers : "customer_id"
+    quotes }o--|| vehicle_models : "vehicle_model_id"
+    quotes }o--|| employees : "created_by_id"
+
+    quote_items }o--|| quotes : "quote_id (cascade)"
+    quote_items }o--|| services_master : "service_id"
+    quote_items }o--o| service_details : "service_detail_id"
+
+    work_orders }o--|| quotes : "quote_id"
+    work_orders }o--|| customers : "customer_id"
+    work_orders }o--|| vehicle_models : "vehicle_model_id"
+    work_orders }o--|| employees : "created_by_id"
+    work_orders }o--o| employees : "closed_by_id"
+
+    work_order_items }o--|| work_orders : "work_order_id (cascade)"
+    work_order_items }o--|| services_master : "service_id"
+
+    work_order_services_completed }o--|| work_order_items : "work_order_item_id (cascade)"
+    work_order_services_completed }o--|| employees : "completed_by_id"
+
+    work_order_item_mechanics }o--|| work_order_items : "work_order_item_id (cascade)"
+    work_order_item_mechanics }o--|| employees : "mechanic_id"
+  </div>
+</div>
+
+<div class="legend">
+  <h2>Descripción de Tablas</h2>
+  <div class="legend-grid">
+    <div class="legend-item">
+      <strong>employee_classifications</strong>
+      <span>Catálogo de clasificaciones de empleados (Mecánico, Administrador, etc.)</span>
+    </div>
+    <div class="legend-item">
+      <strong>employees</strong>
+      <span>Empleados del taller: nombre, número, clasificación y estado activo</span>
+    </div>
+    <div class="legend-item">
+      <strong>customers</strong>
+      <span>Clientes registrados con datos de contacto</span>
+    </div>
+    <div class="legend-item">
+      <strong>vehicle_brands</strong>
+      <span>Catálogo de marcas de vehículos (Toyota, Ford, etc.)</span>
+    </div>
+    <div class="legend-item">
+      <strong>vehicle_categories</strong>
+      <span>Categorías de vehículos (Sedán, SUV, Pick-up, etc.)</span>
+    </div>
+    <div class="legend-item">
+      <strong>vehicle_models</strong>
+      <span>Modelos de vehículos vinculados a marca y categoría</span>
+    </div>
+    <div class="legend-item">
+      <strong>services_master</strong>
+      <span>Catálogo maestro de servicios con código único</span>
+    </div>
+    <div class="legend-item">
+      <strong>service_details</strong>
+      <span>Precios de servicios específicos por modelo y categoría</span>
+    </div>
+    <div class="legend-item">
+      <strong>quotes</strong>
+      <span>Cotizaciones de servicios para clientes (Borrador/Aprobada/Cancelada)</span>
+    </div>
+    <div class="legend-item">
+      <strong>quote_items</strong>
+      <span>Líneas de servicio dentro de una cotización</span>
+    </div>
+    <div class="legend-item">
+      <strong>work_orders</strong>
+      <span>Órdenes de trabajo generadas desde cotizaciones aprobadas</span>
+    </div>
+    <div class="legend-item">
+      <strong>work_order_items</strong>
+      <span>Servicios a realizar dentro de cada orden de trabajo</span>
+    </div>
+    <div class="legend-item">
+      <strong>work_order_services_completed</strong>
+      <span>Registro de auditoría de servicios completados (quién y cuándo)</span>
+    </div>
+    <div class="legend-item">
+      <strong>work_order_item_mechanics</strong>
+      <span>Asignación de mecánicos a servicios específicos (tabla puente)</span>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  AutoDinamic &mdash; Sistema de Gestión de Taller Automotriz &bull; Para exportar a PDF: Archivo → Imprimir → Guardar como PDF &bull; Tamaño recomendado: A3 Horizontal
+</div>
+
+<script>
+  document.getElementById('fecha').textContent = new Date().toLocaleDateString('es-MX', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    er: {
+      diagramPadding: 30,
+      layoutDirection: 'TB',
+      minEntityWidth: 100,
+      minEntityHeight: 75,
+      entityPadding: 15,
+      useMaxWidth: true,
+    },
+    themeVariables: {
+      primaryColor: '#fff7ed',
+      primaryTextColor: '#1a1a1a',
+      primaryBorderColor: '#f97316',
+      lineColor: '#f97316',
+      secondaryColor: '#f3f4f6',
+      tertiaryColor: '#ffffff',
+      edgeLabelBackground: '#ffffff',
+      fontSize: '13px',
+    }
+  });
+</script>
+</body>
+</html>

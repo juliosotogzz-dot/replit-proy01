@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "R1kY66PFBI_8CioUfRTya"
+uri = "file://exports/diagrama-bd-autodinamic.pdf"
+type = "pdf"
+title = "Diagrama de Base de Datos — AutoDinamic"
