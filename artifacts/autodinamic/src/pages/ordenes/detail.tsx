@@ -3,6 +3,7 @@ import {
   useGetWorkOrder, getGetWorkOrderQueryKey,
   useListEmployees,
   useAssignMechanic,
+  useRemoveMechanic,
   useCompleteWorkOrderItem,
   useCloseWorkOrder,
   useCreateWorkOrder,
@@ -14,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Circle, UserPlus, Lock } from "lucide-react";
+import { CheckCircle2, Circle, UserPlus, Lock, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
@@ -40,6 +41,7 @@ export default function OrdenDetail() {
   const { data: employees } = useListEmployees({ classification: "Mecánico" });
 
   const assignMechanic = useAssignMechanic();
+  const removeMechanic = useRemoveMechanic();
   const completeItem = useCompleteWorkOrderItem();
   const closeOrder = useCloseWorkOrder();
 
@@ -62,6 +64,17 @@ export default function OrdenDetail() {
     }, {
       onSuccess: () => { invalidate(); setMechDialog({ open: false, mechanicId: "" }); toast({ title: "Mecánico asignado exitosamente" }); },
       onError: (e: ApiError<{ error: string }>) => toast({ title: (e.data?.error) ?? "Error al asignar", variant: "destructive" }),
+    });
+  }
+
+  function handleRemoveMechanic(itemId: number, mechanicId: number) {
+    removeMechanic.mutate({
+      id: orderId,
+      itemId,
+      mechanicId,
+    }, {
+      onSuccess: () => { invalidate(); toast({ title: "Mecánico removido exitosamente" }); },
+      onError: (e: ApiError<{ error: string }>) => toast({ title: (e.data?.error) ?? "Error al remover mecánico", variant: "destructive" }),
     });
   }
 
@@ -179,7 +192,19 @@ export default function OrdenDetail() {
                     <div className="flex flex-wrap gap-1">
                       {item.mechanics?.length > 0
                         ? item.mechanics.map((m) => (
-                            <Badge key={m.mechanicId} variant="secondary" className="text-xs">{m.mechanicName}</Badge>
+                            <div key={m.mechanicId} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-1">
+                              <Badge variant="secondary" className="text-xs">{m.mechanicName}</Badge>
+                              {!isClosed && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-5 w-5 text-muted-foreground hover:text-destructive"
+                                  onClick={() => handleRemoveMechanic(item.id, m.mechanicId)}
+                                  >
+                                  <X className="h-3 w-3" />
+                                </Button>
+                              )}
+                            </div>
                           ))
                         : <span className="text-muted-foreground text-sm">Sin asignar</span>
                       }
