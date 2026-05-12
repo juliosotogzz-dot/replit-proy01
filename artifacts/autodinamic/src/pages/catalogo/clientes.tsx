@@ -40,7 +40,7 @@ export default function Clientes() {
   }
 
   function openEdit(c: Customer) {
-    setForm({ firstName: c.firstName, lastName: c.lastName, email: c.email ?? "", phone: c.phone ?? "", address: c.address ?? "" });
+    setForm({ firstName: c.firstName, lastName: c.lastName, email: c.email ?? "", phone: c.phone ?? "", address: c.address ?? "", birthDate: c.birthDate ? c.birthDate.slice(0, 10) : "" });
     setSelected(c);
     setMode("edit");
   }
@@ -74,6 +74,7 @@ export default function Clientes() {
       const upd: UpdateCustomerRequest = {
         firstName: form.firstName,
         lastName: form.lastName,
+        birthDate: form.birthDate || null,
         email: form.email || null,
         phone: form.phone || null,
         address: form.address || null,
@@ -112,6 +113,7 @@ export default function Clientes() {
           <TableHeader>
             <TableRow>
               <TableHead>Nombre</TableHead>
+              <TableHead>Fecha de Cumpleaños</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Teléfono</TableHead>
               <TableHead>Dirección</TableHead>
@@ -122,7 +124,7 @@ export default function Clientes() {
           <TableBody>
             {customers?.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                   No hay clientes registrados.
                 </TableCell>
               </TableRow>
@@ -130,6 +132,7 @@ export default function Clientes() {
             {customers?.map((c) => (
               <TableRow key={c.id}>
                 <TableCell className="font-medium">{c.firstName} {c.lastName}</TableCell>
+                <TableCell>{c.birthDate ? new Date(c.birthDate).toLocaleDateString("es-MX") : "-"}</TableCell>
                 <TableCell>{c.email || "-"}</TableCell>
                 <TableCell>{c.phone || "-"}</TableCell>
                 <TableCell>{c.address || "-"}</TableCell>
@@ -167,6 +170,10 @@ export default function Clientes() {
                 <Label>Apellido *</Label>
                 <Input value={form.lastName ?? ""} onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))} />
               </div>
+            </div>
+            <div className="grid gap-2">
+              <Label>Fecha de Cumpleaños</Label>
+              <Input type="date" value={form.birthDate ?? ""} onChange={(e) => setForm((f) => ({ ...f, birthDate: e.target.value }))} />
             </div>
             <div className="grid gap-2">
               <Label>Email</Label>

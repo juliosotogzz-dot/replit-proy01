@@ -98,6 +98,7 @@ export interface Customer {
   id: number;
   firstName: string;
   lastName: string;
+  birthDate?: string | null;
   email?: string | null;
   phone?: string | null;
   address?: string | null;
@@ -109,6 +110,7 @@ export interface Customer {
 export interface CreateCustomerRequest {
   firstName: string;
   lastName: string;
+  birthDate?: string | null;
   email?: string | null;
   phone?: string | null;
   address?: string | null;
@@ -118,6 +120,7 @@ export interface CreateCustomerRequest {
 export interface UpdateCustomerRequest {
   firstName?: string;
   lastName?: string;
+  birthDate?: string | null;
   email?: string | null;
   phone?: string | null;
   address?: string | null;
