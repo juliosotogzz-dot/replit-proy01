@@ -68,7 +68,7 @@ router.put(
     const id = parseInt(req.params.id as string);
     const parsed = insertCustomerSchema.partial().safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: "Datos inválidos", details: parsed.error.flatten() });
+      res.status(400).json({ error: "Datos inválidos", details: parsed.error.issues });
       return;
     }
 
