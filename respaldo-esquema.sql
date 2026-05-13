@@ -71,14 +71,14 @@ CREATE TABLE public.customers (
     id integer NOT NULL,
     first_name character varying(100) NOT NULL,
     last_name character varying(100) NOT NULL,
+    birth_date timestamp without time zone,
+    work_phone character varying(30),
     email character varying(150),
     phone character varying(30),
     address text,
     is_active boolean DEFAULT true NOT NULL,
     created_at timestamp without time zone DEFAULT now() NOT NULL,
-    updated_at timestamp without time zone DEFAULT now() NOT NULL,
-    birth_date timestamp without time zone,
-    work_phone character varying(30)
+    updated_at timestamp without time zone DEFAULT now() NOT NULL
 );
 
 
