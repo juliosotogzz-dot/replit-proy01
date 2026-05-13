@@ -84,7 +84,9 @@ export default function Clientes() {
         onSuccess: () => { invalidate(); closeDialog(); toast({ title: "Cliente actualizado" }); },
         onError: (e: any) => toast({
           title: "Error al actualizar",
-          description: e?.data?.error ?? e?.message ?? "Verifique los datos ingresados",
+          description: e?.data?.details
+            ? JSON.stringify(e.data.details)
+            : e?.data?.error ?? e?.message ?? "Verifique los datos ingresados",
           variant: "destructive",
         }),
       });
