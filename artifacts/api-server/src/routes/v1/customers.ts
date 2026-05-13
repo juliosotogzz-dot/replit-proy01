@@ -72,18 +72,9 @@ router.put(
       return;
     }
 
-    const birthDate = parsed.data.birthDate ? new Date(parsed.data.birthDate) : null;
-    if (birthDate && Number.isNaN(birthDate.getTime())) {
-      res.status(400).json({
-        error: "Datos inválidos",
-        details: [{ path: ["birthDate"], message: "Fecha de cumpleaños inválida" }],
-      });
-      return;
-    }
-
     const [customer] = await db
       .update(customers)
-      .set({ ...parsed.data, birthDate, updatedAt: new Date() })
+      .set({ ...parsed.data, updatedAt: new Date() })
       .where(eq(customers.id, id))
       .returning();
 
