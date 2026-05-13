@@ -74,7 +74,7 @@ router.put(
       phone: body.phone ?? null,
       workPhone: body.workPhone ?? null,
       address: body.address ?? null,
-      birthDate: body.birthDate ? new Date(String(body.birthDate)) : null,
+      birthDate: body.birthDate ? new Date(`${String(body.birthDate).slice(0, 10)}T12:00:00.000Z`) : null,
       updatedAt: new Date(),
     };
 
