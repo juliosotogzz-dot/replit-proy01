@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict v66Roaph58fitnCKHIL7M9xlBxulOtNXT9Kw76vsskMo9GHNJpIJG3NSloUaYPZ
+\restrict 6MMMndWgRDodKlTDTJ7JQ4M7fAjfpO7yybSrkhecVsvmzyQ6A7MBFJ7FSJS96QL
 
 -- Dumped from database version 16.10
 -- Dumped by pg_dump version 16.10
@@ -19,7 +19,7 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- Name: employee_classification; Type: TYPE; Schema: public; Owner: postgres
+-- Name: employee_classification; Type: TYPE; Schema: public; Owner: -
 --
 
 CREATE TYPE public.employee_classification AS ENUM (
@@ -31,10 +31,8 @@ CREATE TYPE public.employee_classification AS ENUM (
 );
 
 
-ALTER TYPE public.employee_classification OWNER TO postgres;
-
 --
--- Name: quote_status; Type: TYPE; Schema: public; Owner: postgres
+-- Name: quote_status; Type: TYPE; Schema: public; Owner: -
 --
 
 CREATE TYPE public.quote_status AS ENUM (
@@ -44,10 +42,8 @@ CREATE TYPE public.quote_status AS ENUM (
 );
 
 
-ALTER TYPE public.quote_status OWNER TO postgres;
-
 --
--- Name: work_order_status; Type: TYPE; Schema: public; Owner: postgres
+-- Name: work_order_status; Type: TYPE; Schema: public; Owner: -
 --
 
 CREATE TYPE public.work_order_status AS ENUM (
@@ -57,35 +53,31 @@ CREATE TYPE public.work_order_status AS ENUM (
 );
 
 
-ALTER TYPE public.work_order_status OWNER TO postgres;
-
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
 --
--- Name: customers; Type: TABLE; Schema: public; Owner: postgres
+-- Name: customers; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.customers (
     id integer NOT NULL,
     first_name character varying(100) NOT NULL,
     last_name character varying(100) NOT NULL,
-    birth_date timestamp without time zone,
-    work_phone character varying(30),
     email character varying(150),
     phone character varying(30),
     address text,
     is_active boolean DEFAULT true NOT NULL,
     created_at timestamp without time zone DEFAULT now() NOT NULL,
-    updated_at timestamp without time zone DEFAULT now() NOT NULL
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    birth_date timestamp without time zone,
+    work_phone character varying(30)
 );
 
 
-ALTER TABLE public.customers OWNER TO postgres;
-
 --
--- Name: customers_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: customers_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.customers_id_seq
@@ -97,17 +89,15 @@ CREATE SEQUENCE public.customers_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.customers_id_seq OWNER TO postgres;
-
 --
--- Name: customers_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: customers_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.customers_id_seq OWNED BY public.customers.id;
 
 
 --
--- Name: employee_classifications; Type: TABLE; Schema: public; Owner: postgres
+-- Name: employee_classifications; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.employee_classifications (
@@ -118,10 +108,8 @@ CREATE TABLE public.employee_classifications (
 );
 
 
-ALTER TABLE public.employee_classifications OWNER TO postgres;
-
 --
--- Name: employee_classifications_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: employee_classifications_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.employee_classifications_id_seq
@@ -133,17 +121,15 @@ CREATE SEQUENCE public.employee_classifications_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.employee_classifications_id_seq OWNER TO postgres;
-
 --
--- Name: employee_classifications_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: employee_classifications_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.employee_classifications_id_seq OWNED BY public.employee_classifications.id;
 
 
 --
--- Name: employees; Type: TABLE; Schema: public; Owner: postgres
+-- Name: employees; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.employees (
@@ -160,10 +146,8 @@ CREATE TABLE public.employees (
 );
 
 
-ALTER TABLE public.employees OWNER TO postgres;
-
 --
--- Name: employees_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: employees_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.employees_id_seq
@@ -175,17 +159,15 @@ CREATE SEQUENCE public.employees_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.employees_id_seq OWNER TO postgres;
-
 --
--- Name: employees_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: employees_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.employees_id_seq OWNED BY public.employees.id;
 
 
 --
--- Name: quote_items; Type: TABLE; Schema: public; Owner: postgres
+-- Name: quote_items; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.quote_items (
@@ -201,10 +183,8 @@ CREATE TABLE public.quote_items (
 );
 
 
-ALTER TABLE public.quote_items OWNER TO postgres;
-
 --
--- Name: quote_items_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: quote_items_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.quote_items_id_seq
@@ -216,17 +196,15 @@ CREATE SEQUENCE public.quote_items_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.quote_items_id_seq OWNER TO postgres;
-
 --
--- Name: quote_items_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: quote_items_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.quote_items_id_seq OWNED BY public.quote_items.id;
 
 
 --
--- Name: quotes; Type: TABLE; Schema: public; Owner: postgres
+-- Name: quotes; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.quotes (
@@ -246,10 +224,8 @@ CREATE TABLE public.quotes (
 );
 
 
-ALTER TABLE public.quotes OWNER TO postgres;
-
 --
--- Name: quotes_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: quotes_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.quotes_id_seq
@@ -261,17 +237,15 @@ CREATE SEQUENCE public.quotes_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.quotes_id_seq OWNER TO postgres;
-
 --
--- Name: quotes_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: quotes_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.quotes_id_seq OWNED BY public.quotes.id;
 
 
 --
--- Name: service_details; Type: TABLE; Schema: public; Owner: postgres
+-- Name: service_details; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.service_details (
@@ -287,10 +261,8 @@ CREATE TABLE public.service_details (
 );
 
 
-ALTER TABLE public.service_details OWNER TO postgres;
-
 --
--- Name: service_details_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: service_details_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.service_details_id_seq
@@ -302,17 +274,15 @@ CREATE SEQUENCE public.service_details_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.service_details_id_seq OWNER TO postgres;
-
 --
--- Name: service_details_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: service_details_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.service_details_id_seq OWNED BY public.service_details.id;
 
 
 --
--- Name: services_master; Type: TABLE; Schema: public; Owner: postgres
+-- Name: services_master; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.services_master (
@@ -326,10 +296,8 @@ CREATE TABLE public.services_master (
 );
 
 
-ALTER TABLE public.services_master OWNER TO postgres;
-
 --
--- Name: services_master_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: services_master_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.services_master_id_seq
@@ -341,17 +309,15 @@ CREATE SEQUENCE public.services_master_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.services_master_id_seq OWNER TO postgres;
-
 --
--- Name: services_master_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: services_master_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.services_master_id_seq OWNED BY public.services_master.id;
 
 
 --
--- Name: session; Type: TABLE; Schema: public; Owner: postgres
+-- Name: session; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.session (
@@ -361,10 +327,8 @@ CREATE TABLE public.session (
 );
 
 
-ALTER TABLE public.session OWNER TO postgres;
-
 --
--- Name: vehicle_brands; Type: TABLE; Schema: public; Owner: postgres
+-- Name: vehicle_brands; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.vehicle_brands (
@@ -375,10 +339,8 @@ CREATE TABLE public.vehicle_brands (
 );
 
 
-ALTER TABLE public.vehicle_brands OWNER TO postgres;
-
 --
--- Name: vehicle_brands_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: vehicle_brands_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.vehicle_brands_id_seq
@@ -390,17 +352,15 @@ CREATE SEQUENCE public.vehicle_brands_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.vehicle_brands_id_seq OWNER TO postgres;
-
 --
--- Name: vehicle_brands_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: vehicle_brands_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.vehicle_brands_id_seq OWNED BY public.vehicle_brands.id;
 
 
 --
--- Name: vehicle_categories; Type: TABLE; Schema: public; Owner: postgres
+-- Name: vehicle_categories; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.vehicle_categories (
@@ -412,10 +372,8 @@ CREATE TABLE public.vehicle_categories (
 );
 
 
-ALTER TABLE public.vehicle_categories OWNER TO postgres;
-
 --
--- Name: vehicle_categories_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: vehicle_categories_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.vehicle_categories_id_seq
@@ -427,17 +385,15 @@ CREATE SEQUENCE public.vehicle_categories_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.vehicle_categories_id_seq OWNER TO postgres;
-
 --
--- Name: vehicle_categories_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: vehicle_categories_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.vehicle_categories_id_seq OWNED BY public.vehicle_categories.id;
 
 
 --
--- Name: vehicle_models; Type: TABLE; Schema: public; Owner: postgres
+-- Name: vehicle_models; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.vehicle_models (
@@ -451,10 +407,8 @@ CREATE TABLE public.vehicle_models (
 );
 
 
-ALTER TABLE public.vehicle_models OWNER TO postgres;
-
 --
--- Name: vehicle_models_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: vehicle_models_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.vehicle_models_id_seq
@@ -466,17 +420,15 @@ CREATE SEQUENCE public.vehicle_models_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.vehicle_models_id_seq OWNER TO postgres;
-
 --
--- Name: vehicle_models_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: vehicle_models_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.vehicle_models_id_seq OWNED BY public.vehicle_models.id;
 
 
 --
--- Name: work_order_item_mechanics; Type: TABLE; Schema: public; Owner: postgres
+-- Name: work_order_item_mechanics; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.work_order_item_mechanics (
@@ -486,10 +438,8 @@ CREATE TABLE public.work_order_item_mechanics (
 );
 
 
-ALTER TABLE public.work_order_item_mechanics OWNER TO postgres;
-
 --
--- Name: work_order_items; Type: TABLE; Schema: public; Owner: postgres
+-- Name: work_order_items; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.work_order_items (
@@ -506,10 +456,8 @@ CREATE TABLE public.work_order_items (
 );
 
 
-ALTER TABLE public.work_order_items OWNER TO postgres;
-
 --
--- Name: work_order_items_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: work_order_items_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.work_order_items_id_seq
@@ -521,17 +469,15 @@ CREATE SEQUENCE public.work_order_items_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.work_order_items_id_seq OWNER TO postgres;
-
 --
--- Name: work_order_items_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: work_order_items_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.work_order_items_id_seq OWNED BY public.work_order_items.id;
 
 
 --
--- Name: work_order_services_completed; Type: TABLE; Schema: public; Owner: postgres
+-- Name: work_order_services_completed; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.work_order_services_completed (
@@ -543,10 +489,8 @@ CREATE TABLE public.work_order_services_completed (
 );
 
 
-ALTER TABLE public.work_order_services_completed OWNER TO postgres;
-
 --
--- Name: work_order_services_completed_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: work_order_services_completed_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.work_order_services_completed_id_seq
@@ -558,17 +502,15 @@ CREATE SEQUENCE public.work_order_services_completed_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.work_order_services_completed_id_seq OWNER TO postgres;
-
 --
--- Name: work_order_services_completed_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: work_order_services_completed_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.work_order_services_completed_id_seq OWNED BY public.work_order_services_completed.id;
 
 
 --
--- Name: work_orders; Type: TABLE; Schema: public; Owner: postgres
+-- Name: work_orders; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.work_orders (
@@ -591,10 +533,8 @@ CREATE TABLE public.work_orders (
 );
 
 
-ALTER TABLE public.work_orders OWNER TO postgres;
-
 --
--- Name: work_orders_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: work_orders_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.work_orders_id_seq
@@ -606,108 +546,106 @@ CREATE SEQUENCE public.work_orders_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.work_orders_id_seq OWNER TO postgres;
-
 --
--- Name: work_orders_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: work_orders_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
 ALTER SEQUENCE public.work_orders_id_seq OWNED BY public.work_orders.id;
 
 
 --
--- Name: customers id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: customers id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.customers ALTER COLUMN id SET DEFAULT nextval('public.customers_id_seq'::regclass);
 
 
 --
--- Name: employee_classifications id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: employee_classifications id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.employee_classifications ALTER COLUMN id SET DEFAULT nextval('public.employee_classifications_id_seq'::regclass);
 
 
 --
--- Name: employees id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: employees id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.employees ALTER COLUMN id SET DEFAULT nextval('public.employees_id_seq'::regclass);
 
 
 --
--- Name: quote_items id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: quote_items id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quote_items ALTER COLUMN id SET DEFAULT nextval('public.quote_items_id_seq'::regclass);
 
 
 --
--- Name: quotes id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: quotes id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quotes ALTER COLUMN id SET DEFAULT nextval('public.quotes_id_seq'::regclass);
 
 
 --
--- Name: service_details id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: service_details id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.service_details ALTER COLUMN id SET DEFAULT nextval('public.service_details_id_seq'::regclass);
 
 
 --
--- Name: services_master id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: services_master id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.services_master ALTER COLUMN id SET DEFAULT nextval('public.services_master_id_seq'::regclass);
 
 
 --
--- Name: vehicle_brands id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: vehicle_brands id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.vehicle_brands ALTER COLUMN id SET DEFAULT nextval('public.vehicle_brands_id_seq'::regclass);
 
 
 --
--- Name: vehicle_categories id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: vehicle_categories id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.vehicle_categories ALTER COLUMN id SET DEFAULT nextval('public.vehicle_categories_id_seq'::regclass);
 
 
 --
--- Name: vehicle_models id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: vehicle_models id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.vehicle_models ALTER COLUMN id SET DEFAULT nextval('public.vehicle_models_id_seq'::regclass);
 
 
 --
--- Name: work_order_items id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: work_order_items id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_items ALTER COLUMN id SET DEFAULT nextval('public.work_order_items_id_seq'::regclass);
 
 
 --
--- Name: work_order_services_completed id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: work_order_services_completed id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_services_completed ALTER COLUMN id SET DEFAULT nextval('public.work_order_services_completed_id_seq'::regclass);
 
 
 --
--- Name: work_orders id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: work_orders id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_orders ALTER COLUMN id SET DEFAULT nextval('public.work_orders_id_seq'::regclass);
 
 
 --
--- Name: customers customers_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: customers customers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.customers
@@ -715,7 +653,7 @@ ALTER TABLE ONLY public.customers
 
 
 --
--- Name: employee_classifications employee_classifications_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: employee_classifications employee_classifications_name_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.employee_classifications
@@ -723,7 +661,7 @@ ALTER TABLE ONLY public.employee_classifications
 
 
 --
--- Name: employee_classifications employee_classifications_name_unique; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: employee_classifications employee_classifications_name_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.employee_classifications
@@ -731,7 +669,7 @@ ALTER TABLE ONLY public.employee_classifications
 
 
 --
--- Name: employee_classifications employee_classifications_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: employee_classifications employee_classifications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.employee_classifications
@@ -739,7 +677,7 @@ ALTER TABLE ONLY public.employee_classifications
 
 
 --
--- Name: employees employees_employee_number_unique; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: employees employees_employee_number_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.employees
@@ -747,7 +685,7 @@ ALTER TABLE ONLY public.employees
 
 
 --
--- Name: employees employees_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: employees employees_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.employees
@@ -755,7 +693,7 @@ ALTER TABLE ONLY public.employees
 
 
 --
--- Name: quote_items quote_items_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: quote_items quote_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quote_items
@@ -763,7 +701,7 @@ ALTER TABLE ONLY public.quote_items
 
 
 --
--- Name: quotes quotes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: quotes quotes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quotes
@@ -771,7 +709,7 @@ ALTER TABLE ONLY public.quotes
 
 
 --
--- Name: quotes quotes_quote_number_unique; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: quotes quotes_quote_number_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quotes
@@ -779,7 +717,7 @@ ALTER TABLE ONLY public.quotes
 
 
 --
--- Name: service_details service_details_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: service_details service_details_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.service_details
@@ -787,7 +725,7 @@ ALTER TABLE ONLY public.service_details
 
 
 --
--- Name: services_master services_master_code_unique; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: services_master services_master_code_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.services_master
@@ -795,7 +733,7 @@ ALTER TABLE ONLY public.services_master
 
 
 --
--- Name: services_master services_master_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: services_master services_master_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.services_master
@@ -803,7 +741,7 @@ ALTER TABLE ONLY public.services_master
 
 
 --
--- Name: session session_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: session session_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.session
@@ -811,7 +749,7 @@ ALTER TABLE ONLY public.session
 
 
 --
--- Name: vehicle_brands vehicle_brands_name_unique; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: vehicle_brands vehicle_brands_name_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.vehicle_brands
@@ -819,7 +757,7 @@ ALTER TABLE ONLY public.vehicle_brands
 
 
 --
--- Name: vehicle_brands vehicle_brands_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: vehicle_brands vehicle_brands_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.vehicle_brands
@@ -827,7 +765,7 @@ ALTER TABLE ONLY public.vehicle_brands
 
 
 --
--- Name: vehicle_categories vehicle_categories_name_unique; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: vehicle_categories vehicle_categories_name_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.vehicle_categories
@@ -835,7 +773,7 @@ ALTER TABLE ONLY public.vehicle_categories
 
 
 --
--- Name: vehicle_categories vehicle_categories_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: vehicle_categories vehicle_categories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.vehicle_categories
@@ -843,7 +781,7 @@ ALTER TABLE ONLY public.vehicle_categories
 
 
 --
--- Name: vehicle_models vehicle_models_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: vehicle_models vehicle_models_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.vehicle_models
@@ -851,7 +789,7 @@ ALTER TABLE ONLY public.vehicle_models
 
 
 --
--- Name: work_order_item_mechanics work_order_item_mechanics_work_order_item_id_mechanic_id_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_order_item_mechanics work_order_item_mechanics_work_order_item_id_mechanic_id_pk; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_item_mechanics
@@ -859,7 +797,7 @@ ALTER TABLE ONLY public.work_order_item_mechanics
 
 
 --
--- Name: work_order_items work_order_items_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_order_items work_order_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_items
@@ -867,7 +805,7 @@ ALTER TABLE ONLY public.work_order_items
 
 
 --
--- Name: work_order_services_completed work_order_services_completed_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_order_services_completed work_order_services_completed_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_services_completed
@@ -875,7 +813,7 @@ ALTER TABLE ONLY public.work_order_services_completed
 
 
 --
--- Name: work_orders work_orders_order_number_unique; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_orders work_orders_order_number_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_orders
@@ -883,7 +821,7 @@ ALTER TABLE ONLY public.work_orders
 
 
 --
--- Name: work_orders work_orders_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_orders work_orders_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_orders
@@ -891,14 +829,14 @@ ALTER TABLE ONLY public.work_orders
 
 
 --
--- Name: IDX_session_expire; Type: INDEX; Schema: public; Owner: postgres
+-- Name: IDX_session_expire; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX "IDX_session_expire" ON public.session USING btree (expire);
 
 
 --
--- Name: quote_items quote_items_quote_id_quotes_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: quote_items quote_items_quote_id_quotes_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quote_items
@@ -906,7 +844,7 @@ ALTER TABLE ONLY public.quote_items
 
 
 --
--- Name: quote_items quote_items_service_detail_id_service_details_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: quote_items quote_items_service_detail_id_service_details_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quote_items
@@ -914,7 +852,7 @@ ALTER TABLE ONLY public.quote_items
 
 
 --
--- Name: quote_items quote_items_service_id_services_master_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: quote_items quote_items_service_id_services_master_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quote_items
@@ -922,7 +860,7 @@ ALTER TABLE ONLY public.quote_items
 
 
 --
--- Name: quotes quotes_created_by_id_employees_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: quotes quotes_created_by_id_employees_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quotes
@@ -930,7 +868,7 @@ ALTER TABLE ONLY public.quotes
 
 
 --
--- Name: quotes quotes_customer_id_customers_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: quotes quotes_customer_id_customers_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quotes
@@ -938,7 +876,7 @@ ALTER TABLE ONLY public.quotes
 
 
 --
--- Name: quotes quotes_vehicle_model_id_vehicle_models_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: quotes quotes_vehicle_model_id_vehicle_models_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.quotes
@@ -946,7 +884,7 @@ ALTER TABLE ONLY public.quotes
 
 
 --
--- Name: service_details service_details_category_id_vehicle_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: service_details service_details_category_id_vehicle_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.service_details
@@ -954,7 +892,7 @@ ALTER TABLE ONLY public.service_details
 
 
 --
--- Name: service_details service_details_model_id_vehicle_models_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: service_details service_details_model_id_vehicle_models_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.service_details
@@ -962,7 +900,7 @@ ALTER TABLE ONLY public.service_details
 
 
 --
--- Name: service_details service_details_service_id_services_master_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: service_details service_details_service_id_services_master_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.service_details
@@ -970,7 +908,7 @@ ALTER TABLE ONLY public.service_details
 
 
 --
--- Name: vehicle_models vehicle_models_brand_id_vehicle_brands_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: vehicle_models vehicle_models_brand_id_vehicle_brands_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.vehicle_models
@@ -978,7 +916,7 @@ ALTER TABLE ONLY public.vehicle_models
 
 
 --
--- Name: vehicle_models vehicle_models_category_id_vehicle_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: vehicle_models vehicle_models_category_id_vehicle_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.vehicle_models
@@ -986,7 +924,7 @@ ALTER TABLE ONLY public.vehicle_models
 
 
 --
--- Name: work_order_item_mechanics work_order_item_mechanics_mechanic_id_employees_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_order_item_mechanics work_order_item_mechanics_mechanic_id_employees_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_item_mechanics
@@ -994,7 +932,7 @@ ALTER TABLE ONLY public.work_order_item_mechanics
 
 
 --
--- Name: work_order_item_mechanics work_order_item_mechanics_work_order_item_id_work_order_items_i; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_order_item_mechanics work_order_item_mechanics_work_order_item_id_work_order_items_i; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_item_mechanics
@@ -1002,7 +940,7 @@ ALTER TABLE ONLY public.work_order_item_mechanics
 
 
 --
--- Name: work_order_items work_order_items_service_id_services_master_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_order_items work_order_items_service_id_services_master_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_items
@@ -1010,7 +948,7 @@ ALTER TABLE ONLY public.work_order_items
 
 
 --
--- Name: work_order_items work_order_items_work_order_id_work_orders_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_order_items work_order_items_work_order_id_work_orders_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_items
@@ -1018,7 +956,7 @@ ALTER TABLE ONLY public.work_order_items
 
 
 --
--- Name: work_order_services_completed work_order_services_completed_completed_by_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_order_services_completed work_order_services_completed_completed_by_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_services_completed
@@ -1026,7 +964,7 @@ ALTER TABLE ONLY public.work_order_services_completed
 
 
 --
--- Name: work_order_services_completed work_order_services_completed_work_order_item_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_order_services_completed work_order_services_completed_work_order_item_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_order_services_completed
@@ -1034,7 +972,7 @@ ALTER TABLE ONLY public.work_order_services_completed
 
 
 --
--- Name: work_orders work_orders_closed_by_id_employees_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_orders work_orders_closed_by_id_employees_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_orders
@@ -1042,7 +980,7 @@ ALTER TABLE ONLY public.work_orders
 
 
 --
--- Name: work_orders work_orders_created_by_id_employees_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_orders work_orders_created_by_id_employees_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_orders
@@ -1050,7 +988,7 @@ ALTER TABLE ONLY public.work_orders
 
 
 --
--- Name: work_orders work_orders_customer_id_customers_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_orders work_orders_customer_id_customers_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_orders
@@ -1058,7 +996,7 @@ ALTER TABLE ONLY public.work_orders
 
 
 --
--- Name: work_orders work_orders_quote_id_quotes_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_orders work_orders_quote_id_quotes_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_orders
@@ -1066,7 +1004,7 @@ ALTER TABLE ONLY public.work_orders
 
 
 --
--- Name: work_orders work_orders_vehicle_model_id_vehicle_models_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: work_orders work_orders_vehicle_model_id_vehicle_models_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.work_orders
@@ -1077,5 +1015,5 @@ ALTER TABLE ONLY public.work_orders
 -- PostgreSQL database dump complete
 --
 
-\unrestrict v66Roaph58fitnCKHIL7M9xlBxulOtNXT9Kw76vsskMo9GHNJpIJG3NSloUaYPZ
+\unrestrict 6MMMndWgRDodKlTDTJ7JQ4M7fAjfpO7yybSrkhecVsvmzyQ6A7MBFJ7FSJS96QL
 
