@@ -82,7 +82,11 @@ export default function Clientes() {
       };
       update.mutate({ id: selected.id, data: upd }, {
         onSuccess: () => { invalidate(); closeDialog(); toast({ title: "Cliente actualizado" }); },
-        onError: () => toast({ title: "Error al actualizar", variant: "destructive" }),
+        onError: (e: any) => toast({
+          title: "Error al actualizar",
+          description: e?.data?.error ?? e?.message ?? "Verifique los datos ingresados",
+          variant: "destructive",
+        }),
       });
     }
   }
