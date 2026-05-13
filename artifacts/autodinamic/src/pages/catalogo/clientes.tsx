@@ -40,7 +40,7 @@ export default function Clientes() {
   }
 
   function openEdit(c: Customer) {
-    setForm({ firstName: c.firstName, lastName: c.lastName, email: c.email ?? "", phone: c.phone ?? "", address: c.address ?? "", birthDate: c.birthDate ? c.birthDate.slice(0, 10) : "" });
+    setForm({ firstName: c.firstName, lastName: c.lastName, email: c.email ?? "", phone: c.phone ?? "", workPhone: c.workPhone ?? "", address: c.address ?? "", birthDate: c.birthDate ? c.birthDate.slice(0, 10) : "" });
     setSelected(c);
     setMode("edit");
   }
@@ -77,6 +77,7 @@ export default function Clientes() {
         birthDate: form.birthDate || null,
         email: form.email || null,
         phone: form.phone || null,
+        workPhone: form.workPhone || null,
         address: form.address || null,
       };
       update.mutate({ id: selected.id, data: upd }, {
@@ -116,6 +117,7 @@ export default function Clientes() {
               <TableHead>Fecha de Cumpleaños</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Teléfono</TableHead>
+              <TableHead>Teléfono de trabajo</TableHead>
               <TableHead>Dirección</TableHead>
               <TableHead>Estado</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
@@ -135,6 +137,7 @@ export default function Clientes() {
                 <TableCell>{c.birthDate ? new Date(c.birthDate).toLocaleDateString("es-MX") : "-"}</TableCell>
                 <TableCell>{c.email || "-"}</TableCell>
                 <TableCell>{c.phone || "-"}</TableCell>
+                <TableCell>{c.workPhone || "-"}</TableCell>
                 <TableCell>{c.address || "-"}</TableCell>
                 <TableCell>
                   <Badge variant={c.isActive ? "default" : "secondary"}>
@@ -182,6 +185,10 @@ export default function Clientes() {
             <div className="grid gap-2">
               <Label>Teléfono</Label>
               <Input value={form.phone ?? ""} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} />
+            </div>
+            <div className="grid gap-2">
+              <Label>Teléfono de trabajo</Label>
+              <Input value={form.workPhone ?? ""} onChange={(e) => setForm((f) => ({ ...f, workPhone: e.target.value }))} />
             </div>
             <div className="grid gap-2">
               <Label>Dirección</Label>

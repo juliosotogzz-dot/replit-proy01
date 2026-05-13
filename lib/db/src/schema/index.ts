@@ -87,6 +87,7 @@ export const customers = pgTable("customers", {
   firstName: varchar("first_name", { length: 100 }).notNull(),
   lastName: varchar("last_name", { length: 100 }).notNull(),
   birthDate: timestamp("birth_date"),
+  workPhone: varchar("work_phone", { length: 30 }),
   email: varchar("email", { length: 150 }),
   phone: varchar("phone", { length: 30 }),
   address: text("address"),

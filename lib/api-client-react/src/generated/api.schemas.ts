@@ -101,6 +101,7 @@ export interface Customer {
   birthDate?: string | null;
   email?: string | null;
   phone?: string | null;
+  workPhone?: string | null;
   address?: string | null;
   isActive: boolean;
   createdAt: string;
@@ -113,6 +114,7 @@ export interface CreateCustomerRequest {
   birthDate?: string | null;
   email?: string | null;
   phone?: string | null;
+  workPhone?: string | null;
   address?: string | null;
   isActive?: boolean;
 }
@@ -123,6 +125,7 @@ export interface UpdateCustomerRequest {
   birthDate?: string | null;
   email?: string | null;
   phone?: string | null;
+  workPhone?: string | null;
   address?: string | null;
   isActive?: boolean;
 }

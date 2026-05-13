@@ -21,7 +21,8 @@ router.get("/customers", async (req, res) => {
               ilike(customers.firstName, s),
               ilike(customers.lastName, s),
               ilike(customers.email, s),
-              ilike(customers.phone, s)
+              ilike(customers.phone, s),
+              ilike(customers.workPhone, s)
             )
           : undefined
       )
