@@ -72,7 +72,7 @@ router.put(
       return;
     }
 
-    const birthDate = parsed.data.birthDate ? new Date(parsed.data.birthDate) : undefined;
+    const birthDate = parsed.data.birthDate ? new Date(parsed.data.birthDate) : null;
     if (birthDate && Number.isNaN(birthDate.getTime())) {
       res.status(400).json({
         error: "Datos inválidos",
