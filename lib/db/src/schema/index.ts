@@ -100,8 +100,6 @@ export const insertCustomerSchema = createInsertSchema(customers).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
-}).extend({
-  birthDate: z.union([z.string().datetime(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).nullable().optional(),
 });
 export const selectCustomerSchema = createSelectSchema(customers);
 export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
