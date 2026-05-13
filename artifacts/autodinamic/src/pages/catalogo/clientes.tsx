@@ -74,7 +74,7 @@ export default function Clientes() {
       const upd: UpdateCustomerRequest = {
         firstName: form.firstName,
         lastName: form.lastName,
-        birthDate: form.birthDate ? `${form.birthDate}T00:00:00.000Z` : null,
+        birthDate: form.birthDate ? new Date(form.birthDate).toISOString() : null,
         email: form.email || null,
         phone: form.phone || null,
         workPhone: form.workPhone || null,
