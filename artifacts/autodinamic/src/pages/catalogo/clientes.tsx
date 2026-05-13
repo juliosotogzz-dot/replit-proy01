@@ -27,7 +27,7 @@ export default function Clientes() {
 
   const [mode, setMode] = useState<Mode>(null);
   const [selected, setSelected] = useState<Customer | null>(null);
-  const [form, setForm] = useState<Partial<CreateCustomerRequest>>({});
+  const [form, setForm] = useState<Partial<CreateCustomerRequest> & { birthDate?: string | Date | null }>({});
 
   const create = useCreateCustomer();
   const update = useUpdateCustomer();
@@ -74,7 +74,7 @@ export default function Clientes() {
       const upd: UpdateCustomerRequest = {
         firstName: form.firstName,
         lastName: form.lastName,
-        birthDate: form.birthDate ? `${form.birthDate} 00:00:00` : null,
+        birthDate: form.birthDate ? new Date(form.birthDate).toISOString() : null,
         email: form.email || null,
         phone: form.phone || null,
         workPhone: form.workPhone || null,
