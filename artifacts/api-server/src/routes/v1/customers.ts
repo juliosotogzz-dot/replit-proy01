@@ -66,15 +66,21 @@ router.put(
   requiresRole("Administrador", "Supervisor", "Recepcionista"),
   async (req, res) => {
     const id = parseInt(req.params.id as string);
-    const parsed = insertCustomerSchema.partial().safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: "Datos inválidos", details: parsed.error.issues });
-      return;
-    }
+    const body = req.body as Record<string, unknown>;
+    const updateData = {
+      firstName: body.firstName,
+      lastName: body.lastName,
+      email: body.email ?? null,
+      phone: body.phone ?? null,
+      workPhone: body.workPhone ?? null,
+      address: body.address ?? null,
+      birthDate: body.birthDate ? new Date(String(body.birthDate)) : null,
+      updatedAt: new Date(),
+    };
 
     const [customer] = await db
       .update(customers)
-      .set({ ...parsed.data, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(customers.id, id))
       .returning();
 
